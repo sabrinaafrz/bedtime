@@ -128,7 +128,7 @@ summary{cursor:pointer;min-height:36px}
 {
 const THEMES=['bedtime routine','dinner time','moon and stars','ocean and sleepy fish','farm animals','a little train','forest friends','clouds and rainbows'];
 const MODES=[['spoken','Spoken (free plan)'],['sung','Sung (paid plan)']];
-const MUSIC=[['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
+const MUSIC=[['playful','Playful'],['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
 const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
 // Each story has five parts. Every part opens with the child's name, and each part
 // takes roughly 25 to 40 seconds to read, so the name comes back about every 30 to 45 seconds.
@@ -218,7 +218,7 @@ function modeUI(){
 }
 chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
 chips($('modes'),MODES,()=>mode,v=>{mode=v;modeUI()});
-chips($('ambients'),MUSIC,()=>music,v=>{music=v;ls.set('ll-music',v);if(playing){stopMusic();startMusic()}});
+chips($('ambients'),MUSIC,()=>music,v=>{music=v;if(!(current&&current.theme==='dinner time'))ls.set('ll-music',v);if(playing){stopMusic();startMusic()}});
 modeUI();
 function keyUI(){$('keyBox').hidden=!!key;$('keyLine').hidden=!key}
 keyUI();
@@ -327,8 +327,14 @@ function renderList(){
     row.append(b,d);el.append(row)});
 }
 let urls={};
+function themeDefaults(pl){
+  const dinner=pl&&pl.theme==='dinner time';
+  music=dinner?'playful':(ls.get('ll-music','musicbox')==='playful'?'musicbox':ls.get('ll-music','musicbox'));
+  pace=dinner?1:(+ls.get('ll-pace','0.72')||0.72);$('pace').value=String(pace);
+  [...$('ambients').children].forEach((c,k)=>c.setAttribute('aria-pressed',String(MUSIC[k][0]===music)));
+}
 async function select(pl){
-  current=pl;$('nowTitle').textContent=pl.name+' and '+pl.theme;$('nowSub').textContent='Loading...';$('play').disabled=true;renderList();
+  current=pl;themeDefaults(pl);$('nowTitle').textContent=pl.name+' and '+pl.theme;$('nowSub').textContent='Loading...';$('play').disabled=true;renderList();
   Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};
   for(const k of pl.songs){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
   if(current!==pl)return;
@@ -358,8 +364,26 @@ function noise(kind){
   if(kind==='ocean'){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.09;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);g.gain.value=.06;l.start();mNodes.push(l)}
   mNodes.push(s);
 }
+function playful(){
+  const beat=60/112,MEL=[72,76,79,76,74,77,81,77,71,74,79,74,72,76,72,null, 72,74,76,77,79,81,79,77,76,74,72,74,76,72,67,null];
+  const BASS=[48,41,43,48,48,41,43,48],CHD=[[60,64,67],[60,65,69],[59,62,67],[60,64,67]];
+  let i=0,next=ctx.currentTime+.1;
+  const pluck=(m,t,v,type,dec)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+dec+.05)};
+  const sched=()=>{
+    while(next<ctx.currentTime+1){
+      const m=MEL[i%MEL.length];if(m)pluck(m,next,.07,'triangle',.35),pluck(m+12,next,.015,'sine',.25);
+      if(i%2===0)pluck(BASS[Math.floor(i/4)%BASS.length]-12,next,.09,'triangle',.3);
+      if(i%2===1)CHD[Math.floor(i/8)%4].forEach(c=>pluck(c,next,.018,'square',.08));
+      if(i%32===30){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(300,next);o.frequency.exponentialRampToValueAtTime(700,next+.12);o.frequency.exponentialRampToValueAtTime(250,next+.4);
+        g.gain.setValueAtTime(.05,next);g.gain.exponentialRampToValueAtTime(.0005,next+.45);o.connect(g);g.connect(musicBus);o.start(next);o.stop(next+.5)}
+      next+=beat/2;i++;
+    }
+  };
+  sched();mTimer=setInterval(sched,300);fade(musicBus,+$('amb').value*.8,2);
+}
 function startMusic(){
   if(music==='none')return;
+  if(music==='playful')return playful();
   let bar=0,next=ctx.currentTime+.1;
   if(music==='rain'||music==='ocean')noise(music);
   const sched=()=>{
@@ -483,7 +507,7 @@ function stop(quick){
 }
 $('play').onclick=()=>playing?stop(true):play();
 $('pace').value=String(pace);if(!$('pace').value){$('pace').value='0.72';pace=0.72}
-$('pace').onchange=e=>{pace=+e.target.value;ls.set('ll-pace',e.target.value);if(current&&current.mode==='spoken'){$('nowSub').textContent=paceInfo(current)||'Spoken lullaby, repeating over the music';if(playing){stop(true);setTimeout(()=>{if(!playing)play()},2800)}}};
+$('pace').onchange=e=>{pace=+e.target.value;if(!(current&&current.theme==='dinner time'))ls.set('ll-pace',e.target.value);if(current&&current.mode==='spoken'){$('nowSub').textContent=paceInfo(current)||'Spoken lullaby, repeating over the music';if(playing){stop(true);setTimeout(()=>{if(!playing)play()},2800)}}};
 $('amb').oninput=e=>{if(musicBus&&playing)fade(musicBus,+e.target.value,.3)};
 document.addEventListener('visibilitychange',async()=>{if(playing&&document.visibilityState==='visible'&&$('awake').checked&&navigator.wakeLock&&!lock){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}});
 if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>play())}catch(e){}}
