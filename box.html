@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ececec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bedtime Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* A small physical device: red by day, matte black at night, red as the only light. */
+:root{--bg:#ececec;--red:#e8261b;--line:#e2dfda;--sink:#1d1c1b;--smute:#7f7b75;--card:#ffffff;--chip:#e1ded8;
+--body:linear-gradient(150deg,#f4483b 0%,#e8261b 22%,#e3241a 60%,#d21f15 100%);
+--bodysh:0 calc(var(--w)*.022) 0 #b8170f,0 calc(var(--w)*.03) 0 #a3150e,0 40px 70px -20px #7a0f0a55,inset 0 2px 1px #ff8a7c88,inset 0 -2px 2px #9d140d66;
+--scr:radial-gradient(120% 90% at 30% 10%,#f7f6f3,#f1efec 60%,#e9e6e1);--scrsh:inset 0 3px 6px #0002,inset 0 0 0 1px #0000000d,0 1px 0 #ff8b7f;
+--key:linear-gradient(#fbfaf8,#efede9);--keyink:#1d1c1b;--keysh:#b5160e;--dkey:linear-gradient(#2c2a29,#141312);--dkeyink:#fff;--dkeysh:#6d0d08;
+--hole:#8f120c;--holesh:inset 0 1px 1px #0007,0 1px 0 #ff6a5c55;--l1:#ff9d93;--l1sh:0 0 4px #ff6f63;--l2:#fff;--l2sh:0 0 5px 1px #fff9;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+body.night{--bg:#050505;--red:#f0584a;--line:#ffffff14;--sink:#c9c3bb;--smute:#77726b;--card:#151413;--chip:#1f1e1c;
+--body:linear-gradient(150deg,#1f1e1c 0%,#131211 22%,#0f0e0e 60%,#0b0b0a 100%);
+--bodysh:0 calc(var(--w)*.022) 0 #0b0a0a,0 calc(var(--w)*.03) 0 #080707,0 40px 70px -20px #000c,inset 0 2px 1px #ffffff30,inset 0 -2px 2px #0009;
+--scr:radial-gradient(120% 90% at 30% 10%,#141312,#0a0909 60%,#060606);--scrsh:inset 0 3px 6px #000c,inset 0 0 0 1px #ffffff08,0 1px 0 #ffffff1f;
+--key:linear-gradient(#1f1d1c,#121110);--keyink:#8f8981;--keysh:#050505;--dkey:linear-gradient(#1f1d1c,#121110);--dkeyink:#9d978f;--dkeysh:#0c0b0a;
+--hole:#090808;--holesh:inset 0 1px 1px #000,0 1px 0 #ffffff0d;--l1:#3d100c;--l1sh:none;--l2:#ff6a5c;--l2sh:0 0 6px 1px #e8261b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);transition:background .8s;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{font:16px/1.4 Figtree,system-ui,sans-serif;color:var(--sink);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.stage{height:100%;display:grid;place-items:center;padding:calc(var(--sat) + 8px) 10px calc(var(--sab) + 14px)}
+.dev{--w:min(440px,calc(100vw - 20px),calc((100dvh - var(--sat) - var(--sab) - 40px)*.54));width:var(--w);height:calc(var(--w)/.54);border-radius:calc(var(--w)*.1);background:var(--body);box-shadow:var(--bodysh);padding:calc(var(--w)*.06);display:flex;flex-direction:column;gap:calc(var(--w)*.042);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .8s}
+.screen{flex:1;display:flex;flex-direction:column;gap:calc(var(--w)*.03);border-radius:calc(var(--w)*.07);background:var(--scr);box-shadow:var(--scrsh);padding:calc(var(--w)*.05) calc(var(--w)*.05) calc(var(--w)*.03);overflow:hidden;font-size:calc(var(--w)*.041);touch-action:pan-y;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.68em;color:var(--smute)}
+.top button{all:unset;cursor:pointer;padding:.4em 0 .4em .8em;color:var(--smute)}
+.view{flex:1;display:flex;flex-direction:column;gap:.7em;min-height:0;overflow:hidden}
+.view.scroll{overflow:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+.cardbox{background:var(--card);border-radius:1.1em;padding:1em;display:flex;flex-direction:column;gap:.45em}
+.cardbox svg{width:100%;height:5.6em}
+.ttl{font-size:1.55em;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--smute);font-size:.9em}
+.detail{display:flex;justify-content:space-between;align-items:center;gap:.6em;font-size:.92em}
+.detail button,.btnline{all:unset;cursor:pointer;color:var(--red);font-weight:600;font-size:.92em;padding:.3em 0}
+.status{display:flex;gap:.5em;align-items:center;font-size:.85em;color:var(--smute)}
+.status i{width:.6em;height:.6em;border-radius:50%;background:#b9b5ae;flex:none}.status.ok i{background:#2fb26a}.status.warn i{background:var(--red)}
+.chips{display:flex;gap:.4em;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;background:var(--chip);border-radius:99px;padding:.35em .8em;font-size:.82em}
+.big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;text-align:center}
+.time{font-size:3.6em;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+body.night .time{color:#d9473b;text-shadow:0 0 14px #e8261b44}
+.phase{color:var(--smute);font-size:.95em}
+.segs{display:flex;justify-content:center;gap:.45em}
+.seg{all:unset;cursor:pointer;width:2.9em;height:2.1em;border-radius:.6em;display:grid;place-items:center;background:var(--chip);color:var(--smute);font:500 .78em 'JetBrains Mono',monospace;box-shadow:inset 0 1px 2px #0002}
+.seg.on{background:var(--red);color:#fff;box-shadow:inset 0 -2px 0 #0003}
+.ring{position:relative;width:8.5em;height:8.5em;margin:.4em auto 0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:2.1em;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:.4em;font-size:.92em}
+.steps div{display:flex;gap:.6em;align-items:center}.steps i{width:1em;height:1em;border-radius:.3em;border:1.5px solid #cfcbc4;flex:none}
+.steps .done i{background:var(--red);border-color:var(--red)}.steps .now i{border-color:var(--red)}.steps .done span{color:var(--smute)}
+.dots{display:flex;justify-content:center;gap:.25em}
+.dots button{all:unset;cursor:pointer;width:1.6em;height:1.4em;display:grid;place-items:center}
+.dots button::after{content:"";width:.55em;height:.55em;border-radius:50%;background:#cfcac3}
+body.night .dots button::after{background:#3a3734}
+.dots button[aria-current=true]::after{background:var(--red)}
+.legend{display:grid;grid-template-columns:15fr 62fr 15fr;gap:.5em;font-size:.6em;color:var(--smute);text-align:center;border-top:1px solid var(--line);padding-top:.7em;white-space:nowrap}
+.legend span{overflow:hidden;text-overflow:ellipsis}
+.grille{display:grid;grid-template-columns:repeat(33,1fr);gap:calc(var(--w)*.0068) calc(var(--w)*.0045);padding:0 calc(var(--w)*.03)}
+.grille i{aspect-ratio:1;border-radius:50%;background:var(--hole);box-shadow:var(--holesh)}
+.grille i.l1{background:var(--l1);box-shadow:var(--l1sh)}.grille i.l2{background:var(--l2);box-shadow:var(--l2sh)}
+.keys{display:grid;grid-template-columns:15fr 62fr 15fr;gap:calc(var(--w)*.025);height:calc(var(--w)*.155)}
+.key{border:0;border-radius:calc(var(--w)*.035);font:600 max(15px,calc(var(--w)*.043)) Figtree,sans-serif;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;color:var(--keyink);background:var(--key);box-shadow:0 calc(var(--w)*.012) 0 var(--keysh),0 calc(var(--w)*.018) 10px #0005,inset 0 -2px 0 #0000000f;transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.key.dark{background:var(--dkey);color:var(--dkeyink);box-shadow:0 calc(var(--w)*.012) 0 var(--dkeysh),0 calc(var(--w)*.018) 10px #0005,inset 0 1px 0 #ffffff1a}
+.key:active:not([disabled]),.key.down{transform:translateY(calc(var(--w)*.009));box-shadow:0 calc(var(--w)*.003) 0 var(--keysh),0 2px 4px #0004}
+.key[disabled]{opacity:.55;cursor:default}
+.key svg{width:1.15em;height:1.15em;flex:none}
+.key .r{color:var(--red)}
+.form{display:flex;flex-direction:column;gap:.75em;font-size:.92em;padding-bottom:.6em}
+.form label{display:flex;flex-direction:column;gap:.25em;color:var(--smute);font-size:.86em}
+.form input,.form select{font-size:16px;color:var(--sink);background:var(--card);border:1px solid var(--line);border-radius:.6em;padding:.55em .7em;width:100%}
+.note{font-size:.85em;color:var(--smute)}.warn{color:var(--red)}
+.bites{font-size:4.2em;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="dev" id="dev">
+    <div class="screen" id="screen">
+      <div class="top mono"><span id="topL"></span><button id="setupBtn" type="button">Setup</button></div>
+      <div class="view" id="view"></div>
+      <div class="dots" id="dots"></div>
+      <div class="legend mono"><span id="lgL"></span><span id="lgC"></span><span id="lgR"></span></div>
+    </div>
+    <div class="grille" id="grille" aria-hidden="true"></div>
+    <div class="keys">
+      <button class="key" id="kL" type="button"></button>
+      <button class="key" id="kC" type="button"></button>
+      <button class="key dark" id="kR" type="button"></button>
+    </div>
+  </div>
+</main>
+<script>
+{
+/* ---------- basics ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({name:'',family:'Mama, Baba',comfort:'',bath:'rain',menu:'',bedTheme:'moon and stars',voice:'',speed:'0.8',pace:'0.72',key:''},ls.get('bb-settings',{}));
+if(!S.key)S.key=ls.get('ll-key','');
+let recs=ls.get('bb-recs',{}),sound=ls.get('bb-sound',{});
+const save=()=>{ls.set('bb-settings',S);ls.set('bb-recs',recs);ls.set('bb-sound',sound)};
+const dbp=new Promise((res,rej)=>{const q=indexedDB.open('lullabies',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idb=(m,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',m);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const putA=(k,b)=>idb('readwrite',s=>s.put(b,k)),getA=k=>idb('readonly',s=>s.get(k)),delA=k=>idb('readwrite',s=>s.delete(k));
+try{navigator.storage?.persist?.()}catch(e){}
+
+/* ---------- stories ---------- */
+const SCRIPTS={
+'bedtime routine':n=>[
+`[sings] ${n}, ${n}, the day is done... goodbye to the sky, and goodbye to the sun. [softly] It's time for our nighttime routine, ${n}. [curious] Are you ready? What do we do first?`,
+`Bath time, ${n}! Splish... splash... warm and bubbly. [laughs softly] Can you pop a bubble? Pop! [sings] Wash your toes, and wash your nose... ${n} is clean from head to toes.`,
+`Now pajamas, ${n}. One arm in... two arms in... one leg... two legs. [curious] Which pajamas tonight, ${n}? The ones with stars? [sings] Soft and snug, warm as a hug... ${n} is cozy as a bug.`,
+`Brush, brush, ${n}... let's brush your teeth. Up and down... round and round. [laughs softly] Show me your big smile, ${n}! [sings] Shiny teeth, so clean and bright... ${n} is ready for the night.`,
+`Story time, ${n}. Climb into bed and pick a book. [whispers] Turn the page... slowly... slowly. [softly] Now the book goes back on the shelf. Hugs for ${n}... one big hug... and one more.`,
+`The lights go off, ${n}... click. The room is dark and quiet and safe. [sings] Close your eyes, it's time to rest... ${n}, ${n}, you're the best. [whispers] Goodnight, ${n}... sleep tight.`],
+'dinner time':n=>[
+`[excited] ${n}! It's dinner time! Ding, ding, ding! [curious] Do you hear that? Rumble, rumble... grumble, grumble... [laughs] Is that a lion? No, silly... it's your tummy! Your tummy says, feed me, ${n}! Feed me!`,
+`First, ${n}, here come the crunchy carrots. CRUNCH! CRUNCH! [laughs] So loud! A little bunny peeks in the window and says, can I have a crunch too? [curious] Can you make a carrot crunch, ${n}? Crunch, crunch, crunch!`,
+`Now the noodles, ${n}... long, wiggly, wobbly noodles. Sluuuurp! [laughs] One noodle is SO long, it goes all the way up to your nose! [mischievously] Boop! Can you slurp a noodle, ${n}? Sluuuurp!`,
+`Uh oh, ${n}... here come the little green peas. Pop! Pop! Pop! [excited] One pea rolls off the plate... roll, roll, roll... and the puppy goes... chomp! [laughs] Silly puppy! How many peas can you eat, ${n}? One... two... three!`,
+`Then a big drink of water, ${n}. Glug, glug, glug! Ahhhh. [laughs] And then... a tiny little burp! [gasps] Oh! What do we say, ${n}? Excuse me! [laughs softly] Good job.`,
+`Yum, yum, ${n}, your tummy is happy now. [softly] Rub your tummy round and round... mmm... no more grumbles. Thank you for the yummy dinner! [whispers] And now, ${n}... it's almost bath time.`],
+'moon and stars':n=>[
+`[softly] Hi, ${n}... The sun went to bed, and now the sky is dark and cozy. Guess who is peeking through your window? [curious] Is it a big yellow banana? [laughs softly] No, silly... it's the moon! Round and glowing, like a night light in the sky. Can you wave hello to the moon? Wave, wave... that's it. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, look up high... do you see the little stars? Let's count them together. One... two... three. [whispers] So many! Each star is blinking very slowly, like sleepy eyes. Can you blink slowly too? Blink... and blink. [softly] Just like a star. The stars are twinkling just for you tonight. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Ooh, ${n}, guess what the moon is doing? The moon is humming a lullaby, very quietly. Hmm, hmm, hmm. The clouds stop to listen, and the owls stop to listen. [curious] Are you listening too? [softly] Your ears are snuggly, your blanket is warm, and your pillow is soft like a cloud. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, can you take a big slow breath with me? Breathe in... and breathe out. [whispers] One more time... in... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, just like the stars. The whole sky is going to sleep now, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. The moon will watch over you all night long, and the stars will keep twinkling while you dream. Sleep tight. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'ocean and sleepy fish':n=>[
+`[softly] Hi, ${n}... Shh... can you hear that? Swish... swoosh... It's the ocean, rocking back and forth. Down under the water, the little fish are getting sleepy. [curious] Which fish do you think is the sleepiest? Is it the blue one? [laughs softly] Maybe the yellow one. They all give a big fishy yawn. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a tiny crab, walking sideways. Tip, tap, tip, tap. He digs a cozy bed in the soft sand and curls up tight. [whispers] Can you curl up cozy like the crab? Mmm, so snug. The seaweed sways slowly, left... and right... left... and right. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess who is singing, ${n}? It's the big gentle whale! Ooooo... the whale sings a long, low song. [curious] Can you hum with the whale? Hmmmm... [softly] Lovely. The baby fish swim close to their mamas and listen, and their little fins stop wiggling. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, your bed is like a little boat on the quiet sea. Let's breathe like the waves. In... and out. [whispers] In... and out. The moon shines silver on the water. Your arms are floating, your feet are floating, and your eyes are getting very heavy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight fish, goodnight crab, goodnight big gentle whale. The ocean will keep rocking you all night long. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'farm animals':n=>[
+`[softly] Hi, ${n}... The sun is going down behind the big red barn. Do you know what the cow says when she's sleepy? [curious] Does she say woof? [laughs softly] No! She says... moooo, very softly. Then she lies down in the warm, sweet hay. Can you say a sleepy moo? Moooo... perfect. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the little lambs are getting ready for bed. Let's count them as they jump over the fence. One lamb... two lambs... three lambs. [whispers] They are so fluffy, like little clouds with legs. The lambs snuggle together in a cozy pile and close their eyes. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Shh, ${n}, listen... the piglets are snoring! Snore... snort... snore. [laughs softly] Silly piggies. The ducks tuck their heads under their soft wings, and the horse stands still in the stable, dreaming. [curious] What do you think the horse is dreaming about? Apples? Carrots? Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the farmer turns off the lantern, and the whole farm gets dark and quiet. Let's breathe slowly like a sleepy cow. In... and out. [whispers] In... and out. Only the crickets are singing now. Chirp... chirp... so soft and slow. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight cow, goodnight lambs, goodnight snoring piggies. Everyone on the farm is fast asleep, and now it's your turn. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'a little train':n=>[
+`[softly] Hi, ${n}... Do you hear that? Choo choo... It's a little train, coming home after a long busy day. [curious] What do you think the train carried today? Teddy bears? Bananas? [laughs softly] Maybe both! Now the little train is tired, just like you. Chugga chugga... slow and soft. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the train rolls past the green hills and the tall sleepy trees. It goes over a little bridge... clickety clack, clickety clack. [whispers] Can you make the train go slower? Slower... and slower. That's it. The houses have their lights turned down low. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Look, ${n}, the train is passing the duck pond. The ducks say quack... very quietly, so nobody wakes up. [curious] Can you whisper a quack? [softly] Quack... Good job. The moon is following the train, shining a soft light on the tracks all the way home. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little train is pulling into its station now. The wheels go round... and round... and stop. Pssshhh. Let's breathe out like the train. Ahhhh. [whispers] The doors close. The lights go dim. The little train lets out a great big yawn. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight tracks, goodnight station, goodnight little train. The train is home and safe, and so are you. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'forest friends':n=>[
+`[softly] Hi, ${n}... Let's tiptoe into the forest. Shh... The tall trees are swaying gently and whispering goodnight. [curious] Do you know who lives here? A bunny! [laughs softly] She wiggles her nose... wiggle, wiggle. Can you wiggle your nose like a bunny? Then she hops into her burrow and curls up tight. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a fox with a big fluffy tail. He wraps his tail around himself like a cozy blanket. [whispers] Do you have a cozy blanket too? Pull it up snug. The baby deer lies down in the soft green moss, and her mama lies down right beside her. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... up in the tree, the owl is awake. Hoo... hoo... [curious] Can you say hoo like an owl? [softly] Hoo... beautiful. The owl says, I will watch over the forest while everyone sleeps. Then she blinks her big round eyes, very slowly. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little bear cub gives a great big yawn. Ahhh... He snuggles into his mama's warm fur. Let's breathe slowly like the bears. In... and out. [whispers] In... and out. The leaves are rustling, soft and gentle, and the whole forest is getting sleepy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight bunny, goodnight fox, goodnight little deer, goodnight owl and baby bear. The forest is calm and safe. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'clouds and rainbows':n=>[
+`[softly] Hi, ${n}... Look way up in the sky. The clouds are floating by, so slow and so soft. [curious] What shapes do you see? That one looks like a bunny! [laughs softly] And that one looks like a big ice cream cone. The clouds are puffy and white, like the fluffiest pillows in the whole world. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, today there was a rainbow. Do you remember the colors? Red... orange... yellow... green... blue... and purple. [whispers] So pretty. Now the rainbow is sleepy. It folds up all its colors, one by one, and tucks itself behind the hills to rest. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess what, ${n}? You are floating on a soft little cloud too. Up, up, up you go, so gently. [curious] Can you feel how soft it is? [softly] Like a warm, fuzzy blanket. The cloud rocks you slowly, back and forth, back and forth. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's breathe like the wind that pushes the clouds. In... and out. [whispers] In... and out. Your arms are light as feathers. Your legs are light as feathers. Your eyes are getting heavy, and the sky is turning a deep, cozy blue. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight clouds, goodnight rainbow. Tomorrow the rainbow will come back to play, but tonight it's time to rest. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+};
+const custom=(n,t)=>{const T=t[0].toUpperCase()+t.slice(1);return [
+`[softly] Hi, ${n}... Tonight we are going to think about ${t}. Close your eyes and picture it. [curious] Is it big or small? Is it soft or bumpy? [laughs softly] Maybe a little bit of both. Everything is getting quiet now, and ${t} is getting sleepy too. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, can you imagine ${t} giving a great big yawn? Ahhh... [whispers] Can you yawn too? Ahhh... Very good. The day was full of fun and play, and now it is time for everyone to rest, nice and slow. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... everything around you is quiet. Your pillow is soft. Your blanket is warm. [curious] Can you snuggle down a little deeper? [softly] Mmm, so cozy. ${T} is snuggling down too, safe and warm, just like you. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's take a big slow breath together. In... and out. [whispers] In... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, slowly, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight, ${t}. Tomorrow will be a brand new day for playing, but tonight is for dreaming. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`]};
+
+const parts=(n,t)=>SCRIPTS[t]?SCRIPTS[t](n):custom(n,t);
+const BED_THEMES=Object.keys(SCRIPTS).filter(t=>t!=='bedtime routine'&&t!=='dinner time');
+const FOOD=[
+ [/pasta|noodle|spaghetti|ramen|mac|chow/,f=>`Now the ${f}... long, wiggly, wobbly ${f}. Sluuuurp! [laughs] One piece is SO long, it goes all the way up to your nose! [mischievously] Boop!`],
+ [/carrot|apple|cucumber|cracker|chip|toast|corn|biscuit/,f=>`Here comes the crunchy ${f}. CRUNCH! CRUNCH! [laughs] So loud! A little bunny peeks in the window and says, can I have a crunch too?`],
+ [/pea|bean|berr|grape|chana/,f=>`Uh oh... here come the little ${f}. Pop! Pop! Pop! [excited] One rolls off the plate... roll, roll, roll... and the puppy goes... chomp! [laughs] Silly puppy!`],
+ [/rice|dal|daal|lentil|soup|khichuri|porridge|oat|curry/,f=>`Mmm, warm ${f}. Scoop... scoop... into the mouth. [softly] Nom, nom, nom. So cozy in your tummy.`],
+ [/milk|water|juice/,f=>`Glug, glug, glug! A big drink of ${f}. Ahhhh. [laughs] And then... a tiny little burp! [gasps] Oh! What do we say? Excuse me!`],
+ [/chicken|fish|egg|meat|cheese|paneer|tofu|roti|bread|paratha/,f=>`Here comes the ${f}! Chomp, chomp, chomp... strong teeth! [excited] Grrr, like a tiny lion!`]];
+const foodLine=f=>{const l=f.toLowerCase();for(const [re,fn] of FOOD)if(re.test(l))return fn(f);return `Here comes the ${f}! Yum, yum... nom, nom, nom! [curious] Is it yummy? Yes!`};
+const list=s=>String(s||'').split(/,|\band\b/).map(x=>x.trim()).filter(Boolean);
+function dinnerParts(n,menu){
+  const foods=list(menu).slice(0,4),use=foods.length?foods:['noodles','carrots','peas'];
+  return [`[excited] ${n}! It's dinner time! Ding, ding, ding! [curious] Do you hear that? Rumble, rumble... grumble, grumble... [laughs] Is that a lion? No, silly... it's your tummy! Your tummy says, feed me, ${n}! Feed me!`,
+    ...use.map(f=>`${n}, ${foodLine(f)} [curious] Can you take a bite, ${n}?`),
+    `Yum, yum, ${n}, your tummy is getting happy. [softly] One more bite... and one more... [laughs] Good job, ${n}!`];
+}
+function routineParts(n,bath,family,comfort){
+  const fam=list(family),b=bath||'bath',B=b[0].toUpperCase()+b.slice(1);
+  const gn=fam.length?fam.map(p=>`Goodnight, ${p}.`).join(' '):'Goodnight, everyone.';
+  return [`[sings] ${n}, ${n}, the day is done... goodbye to the sky, and goodbye to the sun. [softly] It's time for our nighttime routine, ${n}. [curious] Are you ready? What do we do first?`,
+    `Brush, brush, ${n}... let's brush your teeth. Up and down... round and round. [laughs softly] Show me your big smile, ${n}! [sings] Shiny teeth, so clean and bright... ${n} is ready for the night.`,
+    `${B} time, ${n}! Splish... splash... warm and cozy ${b}. [laughs softly] Can you splash a little? Splash! [sings] Wash your toes, and wash your nose... ${n} is clean from head to toes.`,
+    `Now pajamas, ${n}. One arm in... two arms in... one leg... two legs. Lotion on your arms... and dry, fluffy hair. [sings] Soft and snug, warm as a hug... ${n} is cozy as a bug.`,
+    `Now let's say goodnight, ${n}. [softly] ${gn} [whispers] And goodnight, ${n}.`,
+    `The lights go down, ${n}... the room is dark and quiet and safe.${comfort?` ${comfort} is right here with you.`:''} [sings] Close your eyes, it's time to rest... ${n}, ${n}, you're the best.`];
+}
+function nightParts(n,family,comfort){
+  const who=list(family).slice(0,2).join(' and ')||'Mama and Baba';
+  return [`[whispers] Shh... ${n}... it's okay. ${who} are right here, close by. [softly] It's still nighttime, ${n}. The moon is still shining.`,
+    `${comfort?`Hug ${comfort}, ${n}... nice and tight.`:`Snuggle down, ${n}... nice and tight.`} [whispers] Close your eyes... breathe slow... in... and out... in... and out.`,
+    `[softly] Everyone is sleeping, ${n}. The birds are sleeping. The cars are sleeping. [whispers] Sleep now, ${n}... sleep... goodnight.`];
+}
+function bedParts(n,theme,comfort){const p=parts(n,theme);if(comfort)p.push(`[whispers] ${comfort} is here with you, ${n}. Sleep tight.`);return p}
+
+/* ---------- cards ---------- */
+const AMB=['Rain','Ocean','Deep hum','Lullaby only'];
+const CARDS=[
+  {id:'dinner',label:'Dinner',title:'Dinner bite game',sub:'Funny food noises over playful music',sounds:['Playful','Quiet'],timer:0,
+   parts:()=>dinnerParts(S.name,S.menu),sig:()=>[S.menu],detail:()=>S.menu?'Tonight: '+S.menu:'Add tonight\'s menu'},
+  {id:'routine',label:'Routine',title:'Brush, '+'bath and pajamas',sub:'Sing-song routine and a goodnight round',sounds:['Lullaby only','Rain','Ocean','Deep hum'],timer:0,
+   parts:()=>routineParts(S.name,S.bath,S.family,S.comfort),sig:()=>[S.bath,S.family,S.comfort],detail:()=>'Goodnight: '+(list(S.family).join(', ')||'everyone')},
+  {id:'bed',label:'Bed',title:'Bed story and lullaby',sub:'Slow story, then a lullaby, then sound all night',sounds:AMB,timer:60,
+   parts:()=>bedParts(S.name,S.bedTheme,S.comfort),sig:()=>[S.bedTheme,S.comfort],detail:()=>'Story: '+S.bedTheme},
+  {id:'night',label:'Night wake',title:'Night wake',sub:'A whisper, a lullaby, then sound until morning',sounds:AMB,timer:0,
+   parts:()=>nightParts(S.name,S.family,S.comfort),sig:()=>[S.family,S.comfort],detail:()=>S.comfort?'Comfort: '+S.comfort:'Add his comfort toy in Setup'}];
+const ART={
+ dinner:'<svg viewBox="0 0 280 100" aria-hidden="true"><path d="M108 30q-6-10 0-20M140 26q-6-10 0-20M172 30q-6-10 0-20" stroke="#cfcac3" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 52q56-16 112 0M92 48q24 18 48 0q24-18 48 0" stroke="#f2b84b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 52h140q-6 44-70 46q-64-2-70-46z" fill="#e8261b"/><circle cx="212" cy="32" r="7" fill="#2fb26a"/><circle cx="228" cy="42" r="6" fill="#2fb26a"/><circle cx="58" cy="38" r="6" fill="#2fb26a"/></svg>',
+ routine:'<svg viewBox="0 0 280 100" aria-hidden="true"><rect x="60" y="44" width="110" height="16" rx="8" fill="#3a7bd5"/><rect x="150" y="36" width="34" height="32" rx="6" fill="#e1ded8"/><path d="M154 36v-10M162 36v-12M170 36v-10M178 36v-12" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M212 24q8 14 0 20q-8-6 0-20zM232 46q8 14 0 20q-8-6 0-20zM206 66q8 14 0 20q-8-6 0-20z" fill="#4fb0c6"/></svg>',
+ bed:'<svg viewBox="0 0 280 100" aria-hidden="true"><defs><mask id="mm"><rect width="280" height="100" fill="#fff"/><circle cx="156" cy="38" r="28" fill="#000"/></mask></defs><circle cx="140" cy="50" r="32" fill="#f2b84b" mask="url(#mm)"/><circle cx="70" cy="30" r="3" fill="#cfcac3"/><circle cx="214" cy="26" r="4" fill="#cfcac3"/><circle cx="230" cy="70" r="3" fill="#cfcac3"/><circle cx="52" cy="72" r="4" fill="#cfcac3"/></svg>',
+ night:'<svg viewBox="0 0 280 100" aria-hidden="true"><circle cx="90" cy="40" r="3" fill="#e8261b"/><circle cx="140" cy="26" r="4" fill="#e8261b"/><circle cx="190" cy="44" r="3" fill="#e8261b"/><path d="M70 80q70-30 140 0" stroke="#cfcac3" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+const byId=id=>CARDS.find(c=>c.id===id);
+const sigOf=c=>JSON.stringify([S.name,S.voice,S.speed,...c.sig()]);
+const soundOf=c=>sound[c.id]&&c.sounds.includes(sound[c.id])?sound[c.id]:c.sounds[c.id==='routine'?0:0];
+function cardForNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=22||h<6)return 'night';if(h>=19.6)return 'bed';if(h>=19)return 'routine';return 'dinner'}
+
+/* ---------- ElevenLabs ---------- */
+let ttsModel=null,voices=[];
+async function el(path,opt={}){const r=await fetch('https://api.elevenlabs.io'+path,{...opt,headers:{'xi-api-key':S.key,'Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}return r}
+async function loadVoices(){if(!S.key||voices.length)return;try{const j=await (await el('/v1/voices')).json();
+  const P=['Lily','Sarah','Alice','Matilda','Jessica','Laura','Charlotte'],rk=v=>{const i=P.findIndex(p=>v.name.startsWith(p));return i<0?99:i};
+  voices=(j.voices||[]).map(v=>({id:v.voice_id,name:v.name||'Voice'})).sort((a,b)=>rk(a)-rk(b));if(!S.voice&&voices[0]){S.voice=voices[0].id;save()}}catch(e){}}
+async function pickModel(){if(ttsModel)return ttsModel;try{const ms=(await (await el('/v1/models')).json()).filter(m=>m.can_do_text_to_speech).map(m=>m.model_id);
+  ttsModel=ms.find(m=>m==='eleven_v4')||ms.find(m=>m==='eleven_v3')||ms.find(m=>/v4|v3/.test(m)&&!/flash|turbo|conversational/.test(m))||'eleven_multilingual_v2'}catch(e){}return ttsModel||'eleven_multilingual_v2'}
+async function record(p){
+  const go=async model=>{const ex=/v3|v4/.test(model),speed=Math.min(1.2,Math.max(0.7,+S.speed||0.8));
+    const text=ex?p.join('\n\n... ...\n\n'):p.map(s=>s.replace(/\[[^\]]+\]\s*/g,'')).join(' <break time="1.2s" /> ');
+    const j=await (await el(`/v1/text-to-speech/${encodeURIComponent(S.voice)}/with-timestamps?output_format=mp3_44100_128`,{method:'POST',
+      body:JSON.stringify({text,model_id:model,voice_settings:ex?{stability:0.5,similarity_boost:0.75,speed}:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true,speed}})})).json();
+    const bin=atob(j.audio_base64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const al=j.normalized_alignment||j.alignment,pp=[];
+    if(al&&al.characters){const t=al.characters.join(''),en=al.character_end_times_seconds;for(let c=0;c<t.length-1;c++){if('.?!,'.includes(t[c])&&/\s/.test(t[c+1])&&t[c-1]!=='.')pp.push([+en[c].toFixed(2),t[c]===','?0.4:1])}}
+    return{blob:new Blob([u8],{type:'audio/mpeg'}),pp}};
+  const m=await pickModel();
+  try{return await go(m)}catch(e){if(m!=='eleven_multilingual_v2'&&e.status&&e.status!==401&&e.status!==429){ttsModel='eleven_multilingual_v2';return await go(ttsModel)}throw e}
+}
+function why(e){if(!e||!e.status)return 'Could not reach ElevenLabs. Check the connection and try again.';
+  let d=e.detail||'';try{const j=JSON.parse(d);d=j.detail?.message||j.detail?.status||j.message||d}catch(x){}
+  return e.status===401?'ElevenLabs did not accept the API key. Check it in Setup.':'ElevenLabs refused (error '+e.status+'): '+String(d).slice(0,200)}
+
+/* ---------- audio engine ---------- */
+let ambLive=false,brH=null,brOff=false,ctx=null,master,musicBus,ambBus,voiceBus,fxBus,an,anData,handles=[],sess=0,live=[];
+function ensureCtx(){
+  if(ctx)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.connect(ctx.destination);
+  musicBus=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;musicBus.connect(lp);lp.connect(master);
+  ambBus=ctx.createGain();ambBus.connect(master);fxBus=ctx.createGain();fxBus.gain.value=.9;fxBus.connect(master);
+  voiceBus=ctx.createGain();voiceBus.gain.value=1.4;an=ctx.createAnalyser();an.fftSize=256;anData=new Uint8Array(an.frequencyBinCount);voiceBus.connect(an);an.connect(master);
+}
+const hz=m=>440*2**((m-69)/12);
+function fadeTo(g,v,sec){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+Math.max(.05,sec))}
+function tone(g,type,f,t,v,att,dur){const o=ctx.createOscillator(),e=ctx.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+att);e.gain.linearRampToValueAtTime(0,t+dur);o.connect(e);e.connect(g);o.start(t);o.stop(t+dur+.05)}
+function pluck(g,type,f,t,v,dec){const o=ctx.createOscillator(),e=ctx.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.006);e.gain.exponentialRampToValueAtTime(.0004,t+dec);o.connect(e);e.connect(g);o.start(t);o.stop(t+dec+.05)}
+function engine(step,bus,level,fadeIn){
+  const g=ctx.createGain();g.gain.value=0;g.connect(bus);let next=ctx.currentTime+.15,i=0,on=true;
+  const tick=()=>{if(!on)return;while(next<ctx.currentTime+1.2){next+=step(g,next,i++)}};tick();const iv=setInterval(tick,300);fadeTo(g,level,fadeIn);
+  const h={g,stop(f=2){fadeTo(g,0,f);setTimeout(()=>{on=false;clearInterval(iv);try{g.disconnect()}catch(e){}},f*1000+1600)}};handles.push(h);return h;
+}
+const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]];
+const padStep=(g,t,i)=>{CH[i%4].forEach(m=>tone(g,'triangle',hz(m),t,.045,2.5,8.6));return 8};
+// Brahms' Lullaby (1868, public domain), as a slow music box.
+const BR=[[64,.5],[64,.5],[67,2],[64,.5],[64,.5],[67,2],[64,.5],[67,.5],[72,1],[71,1.5],[69,.5],[69,1],[67,1],[62,.5],[64,.5],[65,1],[62,1],[62,.5],[64,.5],[65,2],[62,.5],[65,.5],[71,.5],[69,.5],[67,1],[71,1],[72,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[67,1],[69,1],[67,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[64,1],[62,1],[60,3]];
+const BEAT=.82;
+const brahmsStep=(g,t,i)=>{const k=i%BR.length,[m,b]=BR[k];pluck(g,'sine',hz(m+12),t,.06,2.4);pluck(g,'sine',hz(m+24),t,.012,1.2);
+  if(k===0||k===27){tone(g,'triangle',hz(48),t,.03,3,22);tone(g,'triangle',hz(55),t,.022,3,22)}return b*BEAT+(k===BR.length-1?BEAT:0)};
+const MEL=[72,76,79,76,74,77,81,77,71,74,79,74,72,76,72,null,72,74,76,77,79,81,79,77,76,74,72,74,76,72,67,null],BASS=[48,41,43,48,48,41,43,48],CHD=[[60,64,67],[60,65,69],[59,62,67],[60,64,67]];
+const playfulStep=(g,t,i)=>{const m=MEL[i%MEL.length];if(m){pluck(g,'triangle',hz(m),t,.07,.35);pluck(g,'sine',hz(m+12),t,.015,.25)}
+  if(i%2===0)pluck(g,'triangle',hz(BASS[Math.floor(i/4)%8]-12),t,.09,.3);if(i%2===1)CHD[Math.floor(i/8)%4].forEach(c=>pluck(g,'square',hz(c),t,.016,.08));return 60/112/2};
+function ambient(kind,level,fadeIn){
+  const g=ctx.createGain();g.gain.value=0;g.connect(ambBus);const sr=ctx.sampleRate,len=sr*8,N=Math.round(sr*.5),buf=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const a=new Float32Array(len+N);let b=0;for(let i=0;i<len+N;i++){const w=Math.random()*2-1;if(kind==='Rain')a[i]=w*.3;else{b=(b+.02*w)/1.02;a[i]=b*3.2}}
+    const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=i<N?a[i]*(i/N)+a[len+i]*(1-i/N):a[i]}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const f=ctx.createBiquadFilter();
+  if(kind==='Rain'){f.type='bandpass';f.frequency.value=1700;f.Q.value=.45}else{f.type='lowpass';f.frequency.value=kind==='Ocean'?750:420}
+  s.connect(f);f.connect(g);s.start();live.push(s);
+  if(kind==='Ocean'){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.08;lg.gain.value=level*.5;l.connect(lg);lg.connect(g.gain);l.start();live.push(l)}
+  fadeTo(g,level,fadeIn);const h={g,ambient:true,stop(f=3){fadeTo(g,0,f);setTimeout(()=>{try{s.stop()}catch(e){}},f*1000+400)}};handles.push(h);ambLive=true;return h;
+}
+// Slower playback without changing pitch, plus quiet pauses after sentences.
+const PAUSES={1:0,0.85:0.6,0.72:1.1,0.6:1.6,0.5:2.2};
+function stretch(x,sr,r){
+  if(r>=0.999)return x;
+  const N=2*Math.round(sr*0.023),Hs=N/2,Ha=Hs*r,tol=Math.round(sr*0.012),win=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const out=Math.ceil(x.length/r)+2*N,y=new Float32Array(out),nrm=new Float32Array(out);let prev=0,last=0;
+  for(let k=0;;k++){const op=k*Hs,tg=Math.round(k*Ha);if(tg+N+tol>=x.length||op+N>=out)break;let best=0;
+    if(k>0){const nat=prev+Hs;let bc=-Infinity;for(let d=-tol;d<=tol;d+=8){const c0=tg+d;if(c0<0)continue;let c=0;for(let i=0;i<Hs;i+=16)c+=x[nat+i]*x[c0+i];if(c>bc){bc=c;best=d}}}
+    const s=Math.max(0,tg+best);for(let i=0;i<N;i++){y[op+i]+=x[s+i]*win[i];nrm[op+i]+=win[i]}prev=s;last=op+N}
+  for(let i=0;i<last;i++)if(nrm[i]>1e-3)y[i]/=nrm[i];return y.subarray(0,last);
+}
+let bufCache={};
+async function voiceBuf(card){
+  const rec=recs[card.id],pace=card.id==='dinner'?1:(+S.pace||1),ck=rec.key+':'+pace;if(bufCache[ck])return bufCache[ck];
+  const blob=await getA(rec.key);if(!blob)throw new Error('missing');
+  const ab=await blob.arrayBuffer();const raw=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+  if(pace>=0.999){bufCache={[ck]:raw};return raw}
+  const sr=raw.sampleRate,ch=raw.numberOfChannels,len=raw.length,mono=new Float32Array(len);
+  for(let c=0;c<ch;c++){const d=raw.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/ch}
+  const cuts=(rec.pp||[]).map(([t,w])=>[Math.min(len,Math.round(t*sr)),Math.round((PAUSES[pace]??1.1)*w*pace*sr)]);
+  const wp=new Float32Array(len+cuts.reduce((s,c)=>s+c[1],0));let src=0,dst=0;
+  for(const [at,n] of cuts){if(at<src)continue;wp.set(mono.subarray(src,at),dst);dst+=at-src;src=at;dst+=n}wp.set(mono.subarray(src),dst);
+  const y=stretch(wp,sr,pace),b=ctx.createBuffer(1,y.length,sr);b.getChannelData(0).set(y);bufCache={[ck]:b};return b;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function speak(buf,at,my){return new Promise(res=>{if(my!==sess)return res();const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceBus);s.start(at);live.push(s);s.onended=()=>res()})}
+
+/* ---------- state ---------- */
+let mode='idle',idx=Math.max(0,CARDS.findIndex(c=>c.id===cardForNow())),playing=null,phase='',startAt=0,endAt=0,timerMin=0,bites=0,dimT=0,lock=null,recInfo=null,setupMsg='';
+const cur=()=>CARDS[idx];
+
+async function play(card){
+  ensureCtx();ctx.resume().catch(()=>{});
+  const my=++sess;handles=[];live=[];ambLive=false;brH=null;brOff=false;playing=card;bites=0;mode='play';
+  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(1,ctx.currentTime);
+  timerMin=ls.get('bb-timer-'+card.id,card.timer);startAt=Date.now();endAt=timerMin?startAt+timerMin*60000:0;
+  phase='Starting';render();scheduleDim();wakeLock();
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:card.title,artist:'Bedtime Box'})}catch(e){}}
+  let buf;try{buf=await voiceBuf(card)}catch(e){phase='Could not play the recording. Remake it.';render();return}
+  if(my!==sess)return;
+  if(card.id==='dinner'){
+    if(soundOf(card)!=='Quiet')engine(playfulStep,musicBus,.9,2);
+    while(my===sess){phase='Story';render();await speak(buf,ctx.currentTime+2,my);if(my!==sess)return;phase='Music · story again soon';render();await wait(25000)}
+    return;
+  }
+  const pad=engine(padStep,musicBus,1,4);phase='Story';render();
+  await speak(buf,ctx.currentTime+3,my);if(my!==sess)return;
+  await wait(3000);if(my!==sess)return;
+  pad.stop(6);brH=engine(brahmsStep,musicBus,1,5);phase='Lullaby';render();
+  let kind=soundOf(card);if(kind==='Lullaby only')return;
+  await wait(card.id==='night'?45000:95000);if(my!==sess)return;
+  kind=soundOf(card);if(kind==='Lullaby only')return;
+  ambient(kind,.55,30);phase='Lullaby and '+kind.toLowerCase();render();
+  await wait(60000);if(my!==sess||soundOf(card)==='Lullaby only')return;
+  brH.stop(40);brOff=true;phase=soundOf(card)+' until you stop it';render();
+}
+function stop(quick=true){
+  if(mode!=='play')return;sess++;const hs=handles,lv=live;handles=[];live=[];
+  const end=()=>{hs.forEach(h=>{try{h.stop(.1)}catch(e){}});lv.forEach(s=>{try{s.stop()}catch(e){}})};
+  if(ctx){fadeTo(master,0,quick?2.5:1);setTimeout(end,quick?2700:1200)}
+  mode='idle';playing=null;phase='';clearTimeout(dimT);setNight(isNightHour());try{lock?.release()}catch(e){}lock=null;render();
+}
+function changeSound(){
+  const c=playing||cur(),L=c.sounds,next=L[(L.indexOf(soundOf(c))+1)%L.length];sound[c.id]=next;save();
+  if(mode==='play'&&ctx){
+    if(c.id==='dinner'){handles.forEach(h=>h.stop(1.5));if(next!=='Quiet')engine(playfulStep,musicBus,.9,2)}
+    else if(ambLive){handles.filter(h=>h.ambient).forEach(h=>h.stop(4));
+      if(next==='Lullaby only'){ambLive=false;if(brOff){brH=engine(brahmsStep,musicBus,1,6);brOff=false}phase='Lullaby'}
+      else{ambient(next,.55,6);phase=brOff?next+' until you stop it':'Lullaby and '+next.toLowerCase()}}
+  }
+  render();
+}
+function bite(){
+  ensureCtx();bites++;const t=ctx.currentTime,k=bites%3;
+  if(k===1){for(let j=0;j<3;j++){const len=Math.round(ctx.sampleRate*.06),b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400+j*400;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(fxBus);s.start(t+j*.09)}}
+  else if(k===2){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(280,t);o.frequency.exponentialRampToValueAtTime(1100,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.linearRampToValueAtTime(0,t+.55);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+.6)}
+  else{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(140,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+.2)}
+  [76,79,84].forEach((m,j)=>pluck(fxBus,'triangle',hz(m),t+.28+j*.09,.08,.4));
+  glow=1;render();
+}
+async function make(card){
+  if(!S.key||!S.name){setupMsg=!S.key?'Add your ElevenLabs API key to make recordings.':'Add his name first.';openSetup();return}
+  await loadVoices();if(!S.voice){setupMsg='Could not load voices. Check the API key.';openSetup();return}
+  mode='rec';recInfo={card,t0:Date.now(),step:1,err:''};render();
+  const iv=setInterval(()=>{if(mode==='rec')renderView()},400);
+  try{
+    const r=await record(card.parts());recInfo.step=2;
+    const key='bb-'+card.id+'-'+Date.now();await putA(key,r.blob);
+    const old=recs[card.id];recs[card.id]={key,pp:r.pp,sig:sigOf(card),at:Date.now()};save();if(old)delA(old.key).catch(()=>{});
+    bufCache={};mode='idle';ensureCtx();[72,76,79].forEach((m,j)=>pluck(fxBus,'sine',hz(m),ctx.currentTime+j*.12,.08,.8));
+  }catch(e){recInfo.err=why(e);mode='recerr'}
+  clearInterval(iv);render();
+}
+function setTimerMin(m){timerMin=m;ls.set('bb-timer-'+(playing||cur()).id,m);if(mode==='play'){startAt=Date.now();endAt=m?startAt+m*60000:0;fading=false;fadeTo(master,1,1)}render()}
+let fading=false;
+setInterval(()=>{if(mode!=='play')return;if(endAt){const left=endAt-Date.now();if(left<=90000&&!fading){fading=true;fadeTo(master,0,Math.max(1,left/1000))}if(left<=0){fading=false;stop(false);return}}
+  const t=$('timeVal');if(t)t.textContent=fmt()},1000);
+const fmt=()=>{const ms=endAt?Math.max(0,endAt-Date.now()):Date.now()-startAt,s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const isNightHour=()=>{const h=new Date().getHours();return h>=22||h<6};
+function setNight(on){document.body.classList.toggle('night',on);document.querySelector('meta[name=theme-color]').content=on?'#050505':'#ececec'}
+function scheduleDim(){clearTimeout(dimT);setNight(false||isNightHour());dimT=setTimeout(()=>{if(mode==='play')setNight(true)},10000)}
+async function wakeLock(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}}
+document.addEventListener('visibilitychange',()=>{if(mode==='play'&&document.visibilityState==='visible'&&!lock)wakeLock()});
+
+/* ---------- views ---------- */
+const ICON={play:'<svg viewBox="0 0 24 24" class="r" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',stop:'<svg viewBox="0 0 24 24" class="r" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+  make:'<svg viewBox="0 0 24 24" class="r" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  yum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 13.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01"/></svg>'};
+function keys(l,c,r){
+  const set=(el,k)=>{el.innerHTML=(k.icon?ICON[k.icon]:'')+(k.text?'<span>'+esc(k.text)+'</span>':'');el.disabled=!!k.off;el.setAttribute('aria-label',k.aria||k.text||'')};
+  set($('kL'),l);set($('kC'),c);set($('kR'),r);$('lgL').textContent=l.leg||'';$('lgC').textContent=c.leg||'';$('lgR').textContent=r.leg||'';
+}
+function render(){
+  const c=playing||cur(),d=new Date();
+  $('topL').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · '+(mode==='setup'?'Setup':c.label);
+  $('setupBtn').hidden=mode==='setup'||mode==='rec';
+  $('dots').innerHTML=mode==='idle'?CARDS.map((x,i)=>`<button type="button" aria-label="${esc(x.title)}" aria-current="${i===idx}" data-i="${i}"></button>`).join(''):'';
+  const rec=recs[c.id];
+  if(mode==='idle')keys({icon:'music',aria:'Change sound',leg:'Sound'},rec?{icon:'play',text:'Play',leg:'Play'}:{icon:'make',text:'Make',leg:'Make it'},{icon:'next',aria:'Next card',leg:'Next'});
+  else if(mode==='play')keys({icon:'music',aria:'Change sound',leg:'Sound'},{icon:'stop',text:'Stop',leg:'Stop · fades out'},c.id==='dinner'?{icon:'yum',aria:'Bite',leg:'Bite!'}:{icon:'next',aria:'Next card',leg:'Next'});
+  else if(mode==='setup')keys({icon:'back',aria:'Back',leg:'Back'},{text:'Save',leg:'Save'},{icon:'next',off:1,leg:''});
+  else if(mode==='rec')keys({icon:'music',off:1},{text:'Making it...',off:1,leg:'Recording'},{icon:'next',off:1});
+  else keys({icon:'back',aria:'Back',leg:'Back'},{icon:'make',text:'Try again',leg:'Try again'},{icon:'next',off:1});
+  renderView();
+}
+function renderView(){
+  const v=$('view'),c=playing||cur();v.classList.toggle('scroll',mode==='setup');
+  if(mode==='idle'){
+    const rec=recs[c.id],stale=rec&&rec.sig!==sigOf(c),needs=!S.name||!S.key;
+    v.innerHTML=`<div class="cardbox">${ART[c.id]}<div class="ttl">${esc(c.title)}</div><div class="sub">${esc(c.sub)}</div></div>
+      <div class="detail"><span>${esc(c.detail())}</span><button type="button" data-act="setup">Change</button></div>
+      <div class="chips"><button class="chip" type="button" data-act="sound">Sound: ${esc(soundOf(c))}</button>${c.id!=='dinner'?`<button class="chip" type="button" data-act="timer">Timer: ${(t=>t?t+' min':'until I stop')(ls.get('bb-timer-'+c.id,c.timer))}</button>`:''}</div>
+      ${needs?`<div class="status warn"><i></i><span>${!S.key?'Add your ElevenLabs key in Setup':'Add his name in Setup'}</span></div>`
+        :rec?(stale?`<div class="status warn"><i></i><span>Details changed since this was made.</span><button class="btnline" type="button" data-act="remake">Remake</button></div>`
+          :`<div class="status ok"><i></i><span>Ready · plays offline</span><button class="btnline" type="button" data-act="remake" style="margin-left:auto">Remake</button></div>`)
+        :`<div class="status"><i></i><span>Not made yet · about 1,500 credits</span></div>`}`;
+  }else if(mode==='play'){
+    v.innerHTML=`<div class="big">${c.id==='dinner'?`<div class="bites">${bites}</div><div class="phase">bites tonight · press the right key for each bite</div>`:''}
+      <div class="time" id="timeVal" style="${c.id==='dinner'?'font-size:1.6em':''}">${fmt()}</div><div class="phase">${endAt?'left · ':''}${esc(phase)}</div></div>
+      ${c.id==='dinner'?'':`<div class="segs">${[15,30,45,60,0].map(m=>`<button class="seg${m===timerMin?' on':''}" type="button" data-timer="${m}">${m||'∞'}</button>`).join('')}</div>`}
+      <div class="chips" style="justify-content:center"><button class="chip" type="button" data-act="sound">Sound: ${esc(soundOf(c))}</button></div>`;
+  }else if(mode==='rec'){
+    const pct=Math.min(95,Math.round((Date.now()-recInfo.t0)/250)),off=402*(1-pct/100);
+    v.innerHTML=`<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--chip)" stroke-width="11"/><circle cx="75" cy="75" r="64" fill="none" stroke="var(--red)" stroke-width="11" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div>
+      <div style="text-align:center;font-weight:600;font-size:1.15em">${esc(S.name)}'s ${esc(recInfo.card.label.toLowerCase())}</div>
+      <div class="steps"><div class="done"><i></i><span>Story written</span></div><div class="${recInfo.step===1?'now':'done'}"><i></i><span>Recording the voice</span></div><div class="${recInfo.step===2?'now':''}"><i></i><span>Saving to this phone</span></div></div>
+      <div class="note" style="text-align:center;margin-top:auto">Takes about 20 seconds. Keep this page open.</div>`;
+  }else if(mode==='recerr'){
+    v.innerHTML=`<div class="big"><div style="font-weight:600;font-size:1.2em">That didn't work</div><div class="note warn">${esc(recInfo.err)}</div></div>`;
+  }else if(mode==='setup'){
+    const opt=(arr,val)=>arr.map(([k,l])=>`<option value="${esc(k)}"${k===val?' selected':''}>${esc(l)}</option>`).join('');
+    v.innerHTML=`<form class="form" id="setupForm">${setupMsg?`<div class="note warn">${esc(setupMsg)}</div>`:''}
+      <label>His name<input id="f_name" value="${esc(S.name)}" autocomplete="off"></label>
+      <label>Tonight's menu<input id="f_menu" value="${esc(S.menu)}" placeholder="pasta, peas, milk" autocomplete="off"></label>
+      <label>Goodnight round (who is home)<input id="f_family" value="${esc(S.family)}" placeholder="Mama, Baba, Nanu" autocomplete="off"></label>
+      <label>Comfort toy or blanket<input id="f_comfort" value="${esc(S.comfort)}" placeholder="his teddy" autocomplete="off"></label>
+      <label>His word for bath<input id="f_bath" value="${esc(S.bath)}" autocomplete="off"></label>
+      <label>Bed story<select id="f_theme">${opt(BED_THEMES.map(t=>[t,t]),S.bedTheme)}</select></label>
+      <label>Voice<select id="f_voice">${voices.length?opt(voices.map(x=>[x.id,x.name]),S.voice):'<option value="">Loads after the key is saved</option>'}</select></label>
+      <label>Voice speed when recording<select id="f_speed">${opt([['0.7','Slowest'],['0.8','Slower'],['0.9','Gentle'],['1','Normal']],S.speed)}</select></label>
+      <label>Bedtime playback pace (no new recording needed)<select id="f_pace">${opt([['1','As recorded'],['0.85','Slow'],['0.72','Slower'],['0.6','Much slower'],['0.5','Slowest']],S.pace)}</select></label>
+      <label>ElevenLabs API key (stays on this phone)<input id="f_key" type="password" value="${esc(S.key)}" autocomplete="off" spellcheck="false"></label>
+      <div class="note">Changing the menu, names or voice marks a card as changed; press Remake on that card to record it again.</div></form>`;
+    $('setupForm').onsubmit=e=>{e.preventDefault();saveSetup()};
+  }
+}
+function openSetup(){if(mode==='play')stop();mode='setup';render();if(S.key)loadVoices().then(()=>{if(mode==='setup')renderView()})}
+function saveSetup(){
+  const g=id=>{const el=$(id);return el?el.value.trim():''};
+  Object.assign(S,{name:g('f_name'),menu:g('f_menu'),family:g('f_family'),comfort:g('f_comfort'),bath:g('f_bath')||'bath',bedTheme:g('f_theme')||S.bedTheme,voice:g('f_voice')||S.voice,speed:g('f_speed')||S.speed,pace:g('f_pace')||S.pace});
+  const k=g('f_key');if(k!==S.key){S.key=k;voices=[];ttsModel=null}
+  save();bufCache={};setupMsg='';mode='idle';render();
+}
+
+/* ---------- keys and gestures ---------- */
+$('kL').onclick=()=>{if(mode==='setup'||mode==='recerr'){setupMsg='';mode='idle';render()}else if(mode==='idle'||mode==='play')changeSound()};
+$('kC').onclick=()=>{
+  if(mode==='setup')return saveSetup();
+  if(mode==='play')return stop(true);
+  if(mode==='recerr')return make(recInfo.card);
+  if(mode!=='idle')return;
+  const c=cur();if(!S.key||!S.name){openSetup();return}
+  if(recs[c.id])play(c);else make(c);
+};
+$('kR').onclick=()=>{
+  if(mode==='idle'){idx=(idx+1)%CARDS.length;render()}
+  else if(mode==='play'){if(playing.id==='dinner')bite();else{const n=CARDS[(CARDS.indexOf(playing)+1)%CARDS.length];stop(true);idx=CARDS.indexOf(n);if(recs[n.id])setTimeout(()=>play(n),2800);else render()}}
+};
+$('setupBtn').onclick=openSetup;
+$('screen').addEventListener('click',e=>{
+  if(mode==='play'){scheduleDim()}
+  const t=e.target.closest('[data-i],[data-act],[data-timer]');if(!t)return;
+  if(t.dataset.i!=null&&mode==='idle'){idx=+t.dataset.i;render()}
+  else if(t.dataset.timer!=null)setTimerMin(+t.dataset.timer);
+  else if(t.dataset.act==='setup')openSetup();
+  else if(t.dataset.act==='sound')changeSound();
+  else if(t.dataset.act==='remake')make(cur());
+  else if(t.dataset.act==='timer'){const c=cur(),o=[15,30,45,60,0],v=ls.get('bb-timer-'+c.id,c.timer);ls.set('bb-timer-'+c.id,o[(o.indexOf(v)+1)%o.length]);render()}
+});
+let tx=null;
+$('screen').addEventListener('touchstart',e=>{tx=mode==='idle'?e.touches[0].clientX:null},{passive:true});
+$('screen').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>45){idx=(idx+(dx<0?1:CARDS.length-1))%CARDS.length;render()}});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>{if(mode==='idle'&&recs[cur().id])play(cur())})}catch(e){}}
+
+/* ---------- grille: voice meter, idle glow, and a candle that burns down ---------- */
+const COLS=33,ROWS=7,gr=$('grille');gr.innerHTML='<i></i>'.repeat(COLS*ROWS);const dots=[...gr.children],lv=new Array(COLS).fill(0);let glow=0,t0=0;
+function frame(t){
+  const dt=Math.min(.05,(t-t0)/1000||.016);t0=t;glow=Math.max(0,glow-dt*1.2);
+  let bins=null;if(mode==='play'&&an){an.getByteFrequencyData(anData);bins=anData}
+  const lit=mode==='play'&&endAt?Math.ceil(COLS*Math.max(0,endAt-Date.now())/(endAt-startAt)):COLS;
+  for(let c=0;c<COLS;c++){
+    let target=0;
+    if(bins){const b=bins[2+Math.floor(c*1.6)]/255;target=Math.min(1,b*1.25)}
+    else if(mode==='rec'){target=.55+.45*Math.sin(t/220-c*.5)}
+    if(glow>0){const dx=(c-16)/5;target=Math.max(target,glow*Math.max(0,1-dx*dx))}
+    lv[c]+=(target-lv[c])*Math.min(1,dt*(target>lv[c]?20:8));
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const d=dots[r*COLS+c],h=lv[c]*ROWS,up=ROWS-r;let k=up<=Math.floor(h)?2:(up<=Math.ceil(h)&&h>.3?1:0);
+    if(mode==='idle'&&!k){const dx=(c-16)/4.5,dy=(r-3)/1.5,q=dx*dx+dy*dy,br=.55+.45*Math.sin(t/900);if(q<br*.5)k=2;else if(q<br*1.3)k=1}
+    if(mode==='play'&&endAt){if(c>=lit)k=0;else if(!k)k=c===lit-1?2:(document.body.classList.contains('night')?1:0)}
+    const cls=k?'l'+k:'';if(d.className!==cls)d.className=cls;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+setNight(isNightHour());
+render();setInterval(()=>{if(mode==='idle')$('topL').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · '+cur().label},20000);
+if(!S.name||!S.key)openSetup();else loadVoices();
+}
+</script>
+</body>
+</html>
