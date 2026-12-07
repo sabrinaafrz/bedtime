@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, tender
-   IDEA a nightlight radio: one big moon button, songs drift into each other
+   IDEA a nightlight radio: one big moon button, a voice and a music box under the stars
    PICTURE night sky with moon; a ring around the moon empties as the minutes pass
    COLOUR night #121838, moonlight #f4e7b5, lavender #a9a3ee, ink #eef0ff
    TYPE Fraunces 600 + Literata
@@ -81,22 +81,23 @@ summary{cursor:pointer;min-height:36px}
     <g id="stars"></g>
     <path d="M480 200 C620 150 780 140 1000 164 L1000 200 Z" fill="#0b1028"/>
   </svg>
-  <div class="t"><h1>Lullaby Playlist</h1><p>A name and a theme in. Thirty minutes of songs out.</p></div>
+  <div class="t"><h1>Lullaby Playlist</h1><p>A name and a theme in. Thirty minutes of bedtime out.</p></div>
 </header>
 
 <main class="band">
 <div class="wrap">
   <section class="card">
-    <h2>Make a playlist</h2>
+    <h2>Make a lullaby</h2>
     <form id="make">
       <div class="f" id="keyBox" hidden><label for="key">ElevenLabs API key (saved only on this device)</label><input type="password" id="key" autocomplete="off" spellcheck="false"></div>
       <div class="f"><label for="name">Child's name</label><input type="text" id="name" autocomplete="off" placeholder="Ayaan"></div>
       <div class="f"><label>Theme</label><div class="chips" id="themes"></div></div>
-      <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train going to sleep"></div>
-      <div class="f"><label for="count">Number of songs</label><select id="count"><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option></select></div>
-      <div class="f"><label>Background sound</label><div class="chips" id="ambients"></div></div>
-      <button class="go" id="go" type="submit">Make playlist</button>
-      <p class="cost">Each song is about 2.5 minutes of music and the background is 2 minutes, charged to your ElevenLabs account. Songs repeat to fill the 30 minutes.</p>
+      <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train"></div>
+      <div class="f" id="voiceBox"><label for="voice">Voice</label><select id="voice"><option value="">Loads after your key is saved</option></select></div>
+      <div class="f"><label>Mode</label><div class="chips" id="modes"></div></div>
+      <div class="f" id="countBox" hidden><label for="count">Number of songs</label><select id="count"><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option></select></div>
+      <button class="go" id="go" type="submit">Make lullaby</button>
+      <p class="cost" id="costLine"></p>
     </form>
     <ul class="prog" id="prog" hidden></ul>
     <p class="msg" id="mkMsg"></p>
@@ -104,34 +105,47 @@ summary{cursor:pointer;min-height:36px}
   </section>
 
   <section class="card player">
-    <div class="now"><b id="nowTitle">No playlist yet</b><small id="nowSub">Make one, or pick a saved one below.</small></div>
+    <div class="now"><b id="nowTitle">Nothing made yet</b><small id="nowSub">Make one, or pick a saved one below.</small></div>
     <button class="moonbtn" id="play" type="button" aria-label="Play" disabled>
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#2a3370"/><circle id="ring" cx="100" cy="100" r="96" fill="none" stroke="#a9a3ee" stroke-width="6" stroke-dasharray="603" stroke-dashoffset="603" transform="rotate(-90 100 100)" stroke-linecap="round"/><circle cx="100" cy="100" r="78" fill="#f4e7b5"/></svg>
       <span id="playLbl">Play</span>
     </button>
+    <div class="f" style="margin:0"><label>Background music</label><div class="chips" id="ambients"></div></div>
     <div class="row">
       <div><label for="dur">Play for</label><select id="dur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="0">Until I stop it</option></select></div>
-      <div><label for="amb">Background volume</label><input type="range" id="amb" min="0" max="1" step="0.05" value="0.45"></div>
+      <div><label for="amb">Music volume</label><input type="range" id="amb" min="0" max="1" step="0.05" value="0.5"></div>
     </div>
     <label class="tog"><input type="checkbox" id="awake" checked> Keep screen awake while playing</label>
     <div id="list"></div>
-    <details><summary>How it plays</summary>Songs blend into each other over six seconds and the playlist repeats until the timer ends. The last minute fades slowly to silence. Songs are saved on this device, so replays are free and work offline. On iPhone, locking the screen may pause it, so leave the screen on and turned down.</details>
+    <details><summary>How it plays</summary>The voice repeats with a short musical pause between readings, and the background music never stops until the timer ends. The last minute fades slowly to silence. Recordings are saved on this device, so replays are free and work offline. On iPhone, locking the screen may pause it, so leave the screen on and turned down.</details>
   </section>
 </div>
 </main>
 
 <script>
 {
-const THEMES=['moon and stars','ocean and sleepy fish','farm animals saying goodnight','a little train going home','forest friends','clouds and rainbows'];
-const AMBS=[['rain','Rain'],['pad','Soft pad'],['musicbox','Music box'],['ocean','Ocean'],['none','None']];
+const THEMES=['moon and stars','ocean and sleepy fish','farm animals','a little train','forest friends','clouds and rainbows'];
+const MODES=[['spoken','Spoken (free plan)'],['sung','Sung (paid plan)']];
+const MUSIC=[['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
 const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
-const AMB_PROMPT={rain:'gentle steady rain on a window with a very soft warm low synth pad underneath',pad:'very slow warm ambient synth pad, deep and soft, a few sustained notes in C major',musicbox:'distant slow music box notes over a soft warm pad, sparse and sleepy',ocean:'soft ocean waves on a sandy shore with a faint warm pad'};
+const B='<break time="1.5s" />',RF=n=>`Sleep now, ${n}, sleep so deep. The whole wide world is going to sleep.`;
+const SCRIPTS={
+'moon and stars':n=>[`Hush now, ${n}. The day is done, and the sky is turning soft and dark.`,`Look up, ${n}. Here comes the moon, round and gentle, rising slowly over the trees.`,`The moon says, goodnight, ${n}. I will watch over you all night long.`,RF(n),`One little star, then two, then three. They twinkle, twinkle, just for you.`,`The stars are sleepy too. They blink their tiny eyes, slow and soft.`,`Your pillow is warm. Your blanket is cozy. Your eyes are getting heavy.`,RF(n),`Breathe in slowly. Breathe out slowly. The moon is glowing. The stars are glowing.`,`Goodnight moon. Goodnight stars. Goodnight, ${n}. Sweet dreams.`],
+'ocean and sleepy fish':n=>[`Hush now, ${n}. Can you hear the ocean? Swish, and swoosh, so slow and soft.`,`Down below the water, the little fish are getting sleepy.`,`The blue fish yawns. The yellow fish yawns. The tiny crab curls up in the sand.`,RF(n),`The waves rock back and forth, back and forth, like a gentle cradle.`,`The big whale sings a low, sleepy song. Goodnight, little fish. Goodnight, ${n}.`,`The moon shines on the water, silver and calm.`,RF(n),`Your bed is a soft little boat, floating on the quiet sea.`,`Rock, rock, rock. Goodnight ocean. Goodnight fish. Goodnight, ${n}.`],
+'farm animals':n=>[`Hush now, ${n}. The sun has gone down over the big red barn.`,`The cow says moo, very softly, and lies down in the hay.`,`The sheep are counting each other, one, two, three, and closing their eyes.`,RF(n),`The little piglets snuggle close together, warm and snug.`,`The horse stands quiet in the stable. The ducks tuck their heads under their wings.`,`The farmer turns off the light. Goodnight cow. Goodnight sheep. Goodnight, ${n}.`,RF(n),`The barn is quiet. The farm is quiet. Only the crickets sing, so soft and slow.`,`Everyone on the farm is asleep. Now it is your turn, ${n}. Sweet dreams.`],
+'a little train':n=>[`Hush now, ${n}. A little train is coming home. Chugga chugga, slow and soft.`,`The little train has worked all day. Now it is tired, just like you.`,`It rolls past the hills, past the trees, past the sleepy houses with their lights turned low.`,RF(n),`Chugga chugga, slower now. Choo choo, very quietly, so nobody wakes up.`,`The train pulls into its station. The doors close. The wheels stop.`,`The little train says, goodnight, ${n}. I am home, and I am going to sleep.`,RF(n),`Breathe slow like the train. In, and out. In, and out.`,`Goodnight tracks. Goodnight station. Goodnight little train. Goodnight, ${n}.`],
+'forest friends':n=>[`Hush now, ${n}. Deep in the forest, the trees are whispering goodnight.`,`The little bunny hops into her burrow and curls up in a soft round ball.`,`The fox wraps his fluffy tail around his nose. The baby deer lies down in the moss.`,RF(n),`Up in the tree, the owl says hoo, hoo, very softly. I will watch while you sleep.`,`The bear cub yawns a big yawn and snuggles close to mama bear.`,`The forest is dark and calm and safe. The leaves rustle, slow and gentle.`,RF(n),`Goodnight bunny. Goodnight fox. Goodnight little deer.`,`Goodnight owl. Goodnight bear. Goodnight, ${n}. Sweet dreams.`],
+'clouds and rainbows':n=>[`Hush now, ${n}. Up in the sky, the soft white clouds are drifting slowly.`,`Today there was a rainbow. Red, orange, yellow, green, blue, and purple.`,`Now the rainbow is resting. It folds up its colors and goes to sleep behind the hills.`,RF(n),`The clouds are like pillows, puffy and soft. One looks like a sheep. One looks like a bear.`,`The clouds float by, slower, and slower, and slower.`,`You are floating too, ${n}, light and warm, on a soft little cloud.`,RF(n),`Tomorrow the rainbow will come back. But now it is time to rest.`,`Goodnight clouds. Goodnight rainbow. Goodnight, ${n}. Sweet dreams.`],
+};
+const custom=(n,t)=>[`Hush now, ${n}. Tonight we think about ${t}.`,`Close your eyes, ${n}, and picture ${t}, soft and quiet in the evening light.`,`Everything is slowing down. Everything is getting sleepy.`,RF(n),`The day was full of play. Now it is time to rest.`,`${t[0].toUpperCase()+t.slice(1)} is resting too, safe and warm, just like you.`,`Your pillow is soft. Your blanket is cozy. Your eyes are getting heavy.`,RF(n),`Breathe in slowly. Breathe out slowly.`,`Goodnight, ${t}. Goodnight, ${n}. Sweet dreams.`];
+const script=(n,t)=>(SCRIPTS[t]?SCRIPTS[t](n):custom(n,t)).join(' '+B+' ');
+
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],amb='rain',current=null;
+let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],mode='spoken',music=ls.get('ll-music','musicbox'),current=null;
 
 const dbp=new Promise((res,rej)=>{const q=indexedDB.open('lullabies',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-const idb=(mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',mode);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const idb=(m,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',m);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
 const putA=(k,b)=>idb('readwrite',s=>s.put(b,k)),getA=k=>idb('readonly',s=>s.get(k)),delA=k=>idb('readwrite',s=>s.delete(k));
 try{navigator.storage?.persist?.()}catch(e){}
 
@@ -143,33 +157,51 @@ function chips(el,items,get,set){
   items.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(get()===v));
     b.onclick=()=>{set(v);[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};el.append(b)});
 }
+function modeUI(){
+  $('countBox').hidden=mode!=='sung';$('voiceBox').hidden=mode!=='spoken';
+  $('costLine').textContent=mode==='spoken'?'Each new lullaby uses about 1,000 of the free plan\'s 10,000 monthly ElevenLabs credits, so about 10 a month. Replays are free.':'Sung songs need a paid ElevenLabs plan. Each song is about 2.5 minutes of music.';
+}
 chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
-chips($('ambients'),AMBS,()=>amb,v=>{amb=v});
+chips($('modes'),MODES,()=>mode,v=>{mode=v;modeUI()});
+chips($('ambients'),MUSIC,()=>music,v=>{music=v;ls.set('ll-music',v);if(playing){stopMusic();startMusic()}});
+modeUI();
 function keyUI(){$('keyBox').hidden=!!key;$('keyLine').hidden=!key}
 keyUI();
 $('forget').onclick=()=>{key='';ls.del('ll-key');keyUI()};
 
-function songPrompt(name,th,i){return [
-  `A slow, soothing lullaby for a toddler named ${name}, about ${th}.`,
-  `Style: ${STYLES[i%STYLES.length]}. Around 60 BPM, 3/4 or 6/8 time, very calm and quiet, warm and safe.`,
-  `Lyrics in simple English a two year old understands, with a short repeating chorus that sings the name "${name}" clearly and gently.`,
-  `Verses describe ${th} in a cozy, sleepy way: soft, warm, quiet, slow. No danger, nothing scary, no sudden loud parts.`,
-  'Start softly and end with a long, gentle fade out into silence. No drums.'].join(' ')}
-const ambPrompt=a=>'Bedtime sleep ambience for a toddler: '+(AMB_PROMPT[a]||AMB_PROMPT.rain)+'. No melody changes, no drums, no vocals, constant and even volume from start to end so it loops seamlessly.';
+const PREF=['Lily','Sarah','Alice','Matilda','Jessica','Laura','Charlotte'];
+async function loadVoices(){
+  if(!key)return;
+  try{
+    const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':key}});
+    if(!r.ok)return;const j=await r.json();const vs=(j.voices||[]).map(v=>({id:v.voice_id,name:v.name||'Voice'}));
+    if(!vs.length)return;
+    const rank=v=>{const i=PREF.findIndex(p=>v.name.startsWith(p));return i<0?99:i};vs.sort((a,b)=>rank(a)-rank(b));
+    const sel=$('voice'),saved=ls.get('ll-voice','');sel.innerHTML='';
+    vs.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.name;sel.append(o)});
+    if(saved&&vs.some(v=>v.id===saved))sel.value=saved;
+  }catch(e){}
+}
+$('voice').onchange=e=>ls.set('ll-voice',e.target.value);
+loadVoices();
 
-async function compose(prompt,ms,instrumental){
-  const res=await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
-    body:JSON.stringify({prompt,music_length_ms:ms,model_id:'music_v2',force_instrumental:instrumental})});
-  if(!res.ok){let d='';try{d=(await res.text()).slice(0,300)}catch(e){}throw{status:res.status,detail:d}}
-  return await res.blob();
+async function tts(text,voice){
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:0.75,similarity_boost:0.75,style:0,speed:0.82}})});
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
+  return await r.blob();
+}
+function songPrompt(name,th,i){return [`A slow, soothing lullaby for a toddler named ${name}, about ${th}.`,`Style: ${STYLES[i%STYLES.length]}. Around 60 BPM, very calm and quiet, warm and safe.`,`Lyrics in simple English a two year old understands, with a short repeating chorus that sings the name "${name}" clearly and gently.`,'No danger, nothing scary, no sudden loud parts. Start softly and end with a long, gentle fade out. No drums.'].join(' ')}
+async function compose(prompt){
+  const r=await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({prompt,music_length_ms:150000,model_id:'music_v2'})});
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
+  return await r.blob();
 }
 function why(e){
-  if(e&&e.status===401)return 'ElevenLabs did not accept the API key. Tap Forget key and paste it again.';
-  if(e&&(e.status===402||e.status===403)){let d=e.detail||'';try{const j=JSON.parse(d);d=j.detail?.message||j.detail?.status||j.message||d}catch(x){}
-    return 'ElevenLabs refused (error '+e.status+'): '+(d?String(d).slice(0,220):'The key may be missing Music permission, or the plan has no music credit left.')}
-  if(e&&e.status===429)return 'ElevenLabs is busy or your limit is reached. Try again in a few minutes.';
-  if(e&&e.status)return 'ElevenLabs error '+e.status+'. '+(e.detail||'');
-  return 'Could not reach ElevenLabs. Check the connection and try again.';
+  if(!e||!e.status)return 'Could not reach ElevenLabs. Check the connection and try again.';
+  let d=e.detail||'';try{const j=JSON.parse(d);d=j.detail?.message||j.detail?.status||j.message||d}catch(x){}
+  if(e.status===401)return 'ElevenLabs did not accept the API key. Tap Make lullaby again and paste the key. '+d;
+  return 'ElevenLabs refused (error '+e.status+'): '+String(d).slice(0,240);
 }
 
 $('make').addEventListener('submit',async ev=>{
@@ -178,36 +210,36 @@ $('make').addEventListener('submit',async ev=>{
   if(!key){key=$('key').value.trim();if(!key){msg.textContent='Paste your ElevenLabs API key first.';return}}
   const name=$('name').value.trim(),th=$('theme').value.trim()||theme;
   if(!name){msg.textContent='Add your child\'s name.';return}
+  if(mode==='spoken'&&!$('voice').value){ls.set('ll-key',key);keyUI();await loadVoices();if(!$('voice').value){msg.className='msg err';msg.textContent='Could not load voices. Check the API key, then try again.';key='';ls.del('ll-key');keyUI();return}}
   $('go').disabled=true;
-  const id=Date.now();
-  const n=+$('count').value||2;
-  const jobs=Array.from({length:n},(_,i)=>i).map(i=>({label:'Song '+(i+1),k:`${id}-s${i}`,run:()=>compose(songPrompt(name,th,i),150000,false)}))
-    .concat(amb==='none'?[]:[{label:'Background',k:`${id}-bg`,run:()=>compose(ambPrompt(amb),120000,true)}]);
+  const id=Date.now(),n=mode==='sung'?(+$('count').value||2):1,voice=$('voice').value;
+  const jobs=Array.from({length:n},(_,i)=>({label:mode==='sung'?'Song '+(i+1):'Spoken lullaby',k:`${id}-s${i}`,run:()=>mode==='sung'?compose(songPrompt(name,th,i)):tts(script(name,th),voice)}));
   const prog=$('prog');prog.hidden=false;prog.innerHTML='';
-  jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent='Composing';li.append(a,b);prog.append(li);j.el=b});
-  msg.textContent='Composing '+jobs.length+' tracks at once. Keep this page open.';
+  jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent=mode==='sung'?'Composing':'Recording';li.append(a,b);prog.append(li);j.el=b});
+  msg.textContent=mode==='sung'?'Composing. Keep this page open; it takes 1 to 3 minutes.':'Recording the voice. This takes about 20 seconds.';
   await Promise.all(jobs.map(j=>j.run().then(async b=>{await putA(j.k,b);j.ok=true;j.el.textContent='Ready';j.el.className='s ok'}).catch(e=>{j.err=e;j.el.textContent='Failed';j.el.className='s err'})));
   $('go').disabled=false;
-  const songs=jobs.slice(0,n).filter(j=>j.ok).map(j=>j.k),bg=jobs[n]&&jobs[n].ok?jobs[n].k:null;
-  if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key');keyUI()}else{ls.set('ll-key',key);keyUI()}
-  if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);if(bg)delA(bg);return}
-  const pl={id,name,theme:th,amb,songs,bg,at:id};
+  const songs=jobs.filter(j=>j.ok).map(j=>j.k);
+  if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key')}else ls.set('ll-key',key);
+  keyUI();
+  if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);return}
+  const pl={id,mode,name,theme:th,songs,at:id};
   lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
-  msg.className='msg';msg.textContent=songs.length<n?`Made ${songs.length} of ${n} songs. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
+  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
 });
 
 function renderList(){
   const el=$('list');el.innerHTML='';
-  if(!lists.length){const p=document.createElement('p');p.className='empty';p.textContent='Saved playlists appear here and replay for free.';el.append(p);return}
+  if(!lists.length){const p=document.createElement('p');p.className='empty';p.textContent='Saved lullabies appear here and replay for free.';el.append(p);return}
   lists.forEach(pl=>{
     const row=document.createElement('div');row.className='item';
     const b=document.createElement('button');b.type='button';b.className='pick';b.setAttribute('aria-current',String(current?.id===pl.id));
     const t=document.createElement('b');t.textContent=pl.name+': '+pl.theme;const sm=document.createElement('small');
-    sm.textContent=pl.songs.length+' songs · '+(pl.bg?(AMBS.find(a=>a[0]===pl.amb)?.[1]||'background'):'no background')+' · '+new Date(pl.at).toLocaleDateString();
+    sm.textContent=(pl.mode==='sung'?pl.songs.length+' songs':'Spoken')+' · '+new Date(pl.at).toLocaleDateString();
     b.append(t,sm);b.onclick=()=>{stop(true);select(pl)};
     const d=document.createElement('button');d.type='button';d.className='del';d.textContent='Delete';
-    d.onclick=async()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='';d.textContent='Delete'},3000);return}
-      if(current?.id===pl.id){stop(true);current=null;$('play').disabled=true;$('nowTitle').textContent='No playlist selected';$('nowSub').textContent=''}
+    d.onclick=()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='';d.textContent='Delete'},3000);return}
+      if(current?.id===pl.id){stop(true);current=null;$('play').disabled=true;$('nowTitle').textContent='Nothing selected';$('nowSub').textContent=''}
       [...pl.songs,pl.bg].filter(Boolean).forEach(k=>delA(k).catch(()=>{}));lists=lists.filter(x=>x.id!==pl.id);ls.set('ll-lists',lists);renderList()};
     row.append(b,d);el.append(row)});
 }
@@ -215,40 +247,77 @@ let urls={};
 async function select(pl){
   current=pl;$('nowTitle').textContent=pl.name+' and '+pl.theme;$('nowSub').textContent='Loading...';$('play').disabled=true;renderList();
   Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};
-  for(const k of [...pl.songs,pl.bg].filter(Boolean)){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
+  for(const k of pl.songs){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
   if(current!==pl)return;
   const n=pl.songs.filter(k=>urls[k]).length;
-  $('nowSub').textContent=n?n+' songs, repeating with soft fades':'These songs are missing on this device.';$('play').disabled=!n;
+  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':'Spoken lullaby, repeating over the music';$('play').disabled=!n;
 }
 
-let ctx=null,master=null,ambT=null,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
+let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false,gapT=0;
 const XF=6;
 function ensureCtx(){
   if(ctx)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
-}
-function track(url,loop){
-  const a=new Audio();a.preload='auto';a.loop=!!loop;a.src=url;
-  const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g);g.connect(master);return{a,g};
+  musicBus=ctx.createGain();musicBus.gain.value=0;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;musicBus.connect(lp);lp.connect(master);
 }
 function fade(g,to,sec){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+sec)}
+
+// Background music, made in the browser: slow chords, an optional music box, rain or waves.
+const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],SCALE=[72,74,76,79,81,84];
+const hz=m=>440*2**((m-69)/12);
+function noise(kind){
+  const len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let b=0;
+  for(let i=0;i<len;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=kind==='rain'?(Math.random()*2-1)*.5:b*6}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const f=ctx.createBiquadFilter();
+  f.type=kind==='rain'?'bandpass':'lowpass';f.frequency.value=kind==='rain'?2400:600;f.Q.value=.6;const g=ctx.createGain();g.gain.value=kind==='rain'?.06:.0;
+  s.connect(f);f.connect(g);g.connect(musicBus);s.start();
+  if(kind==='ocean'){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.09;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);g.gain.value=.06;l.start();mNodes.push(l)}
+  mNodes.push(s);
+}
+function startMusic(){
+  if(music==='none')return;
+  let bar=0,next=ctx.currentTime+.1;
+  if(music==='rain'||music==='ocean')noise(music);
+  const sched=()=>{
+    while(next<ctx.currentTime+1){
+      const ch=CH[bar%4];
+      ch.forEach(m=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=hz(m);
+        g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(.05,next+2.5);g.gain.linearRampToValueAtTime(.04,next+6);g.gain.linearRampToValueAtTime(0,next+8.6);
+        o.connect(g);g.connect(musicBus);o.start(next);o.stop(next+8.8)});
+      if(music==='musicbox'){for(let i=0;i<8;i++){if(Math.random()<.35)continue;const t=next+i;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+        const pool=SCALE.filter(m=>ch.some(c=>(m-c)%12===0)||Math.random()<.3);o.frequency.value=hz(pool[Math.floor(Math.random()*pool.length)]||76);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.4);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+2.5)}}
+      next+=8;bar++;
+    }
+  };
+  sched();mTimer=setInterval(sched,400);
+  fade(musicBus,+$('amb').value,4);
+}
+function stopMusic(){clearInterval(mTimer);mNodes.forEach(n=>{try{n.stop()}catch(e){}});mNodes=[];if(musicBus)fade(musicBus,0,1.5)}
+
+function track(url){const a=new Audio();a.preload='auto';a.src=url;const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g);g.connect(master);return{a,g}}
 const songUrls=()=>current.songs.map(k=>urls[k]).filter(Boolean);
 function startSong(){
-  const list=songUrls();const t=track(list[idx%list.length]);
-  t.a.play().catch(()=>{});fade(t.g,1,XF);
-  t.a.addEventListener('timeupdate',()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+0.3)next()});
+  const list=songUrls(),t=track(list[idx%list.length]);
+  t.a.play().catch(()=>{});
+  if(current.mode==='sung'){fade(t.g,1,XF);t.a.addEventListener('timeupdate',()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+.3)next()})}
+  else t.g.gain.value=1;
   t.a.addEventListener('ended',()=>{if(playing&&t===cur)next()});
   cur=t;
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:current.name+' lullaby '+((idx%list.length)+1),artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Lullaby for '+current.name,artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
 }
-function next(){const old=cur;fade(old.g,0,XF);setTimeout(()=>{old.a.pause()},XF*1000+200);idx++;startSong()}
+function next(){
+  const old=cur;
+  if(current.mode==='sung'){fade(old.g,0,XF);setTimeout(()=>old.a.pause(),XF*1000+200);idx++;startSong();return}
+  cur=null;gapT=setTimeout(()=>{if(playing){old.a.currentTime=0;old.a.play().catch(()=>{});cur=old}},12000);
+}
 async function play(){
   if(!current||!songUrls().length)return;ensureCtx();await ctx.resume();
   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(1,ctx.currentTime);
   playing=true;fading=false;idx=0;startAt=Date.now();const m=+$('dur').value;endAt=m?startAt+m*60000:0;
-  if(current.bg&&urls[current.bg]){ambT=track(urls[current.bg],true);ambT.a.play().catch(()=>{});fade(ambT.g,+$('amb').value,4)}
-  startSong();
+  startMusic();
+  if(current.mode==='sung')startSong();else gapT=setTimeout(()=>{if(playing)startSong()},5000);
   $('sky').classList.add('playing');$('playLbl').textContent='Stop';$('play').setAttribute('aria-label','Stop');
   if($('awake').checked&&navigator.wakeLock){try{lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}}
   clearInterval(tick);tick=setInterval(update,1000);update();
@@ -261,15 +330,15 @@ function update(){
   if(left<=0)stop(false);
 }
 function stop(quick){
-  if(!playing)return;playing=false;clearInterval(tick);
-  const tracks=[cur,ambT];cur=null;ambT=null;
-  const done=()=>tracks.forEach(t=>{if(t)t.a.pause()});
+  if(!playing)return;playing=false;clearInterval(tick);clearTimeout(gapT);
+  const t=cur;cur=null;
+  const done=()=>{if(t)t.a.pause();stopMusic()};
   if(quick){fade(master,0,2.5);setTimeout(done,2700)}else done();
   $('sky').classList.remove('playing');$('playLbl').textContent='Play';$('play').setAttribute('aria-label','Play');$('ring').style.strokeDashoffset='603';
   try{lock?.release()}catch(e){}lock=null;
 }
 $('play').onclick=()=>playing?stop(true):play();
-$('amb').oninput=e=>{if(ambT)fade(ambT.g,+e.target.value,.3)};
+$('amb').oninput=e=>{if(musicBus&&playing)fade(musicBus,+e.target.value,.3)};
 document.addEventListener('visibilitychange',async()=>{if(playing&&document.visibilityState==='visible'&&$('awake').checked&&navigator.wakeLock&&!lock){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}});
 if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>play())}catch(e){}}
 
