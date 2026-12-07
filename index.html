@@ -164,7 +164,8 @@ async function compose(prompt,ms,instrumental){
 }
 function why(e){
   if(e&&e.status===401)return 'ElevenLabs did not accept the API key. Tap Forget key and paste it again.';
-  if(e&&(e.status===402||e.status===403))return 'ElevenLabs says the account needs a paid plan or more credit for music.';
+  if(e&&(e.status===402||e.status===403)){let d=e.detail||'';try{const j=JSON.parse(d);d=j.detail?.message||j.detail?.status||j.message||d}catch(x){}
+    return 'ElevenLabs refused (error '+e.status+'): '+String(d).slice(0,220)+' This usually means the key is missing Music permission, or the plan has no music credit left.'}
   if(e&&e.status===429)return 'ElevenLabs is busy or your limit is reached. Try again in a few minutes.';
   if(e&&e.status)return 'ElevenLabs error '+e.status+'. '+(e.detail||'');
   return 'Could not reach ElevenLabs. Check the connection and try again.';
