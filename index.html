@@ -128,18 +128,57 @@ const THEMES=['moon and stars','ocean and sleepy fish','farm animals','a little 
 const MODES=[['spoken','Spoken (free plan)'],['sung','Sung (paid plan)']];
 const MUSIC=[['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
 const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
-const B='<break time="1.5s" />',RF=n=>`Sleep now, ${n}, sleep so deep. The whole wide world is going to sleep.`;
+// Each story has five parts. Every part opens with the child's name, and each part
+// takes roughly 25 to 40 seconds to read, so the name comes back about every 30 to 45 seconds.
+// Words in [brackets] are stage directions for ElevenLabs' expressive voice models.
 const SCRIPTS={
-'moon and stars':n=>[`Hush now, ${n}. The day is done, and the sky is turning soft and dark.`,`Look up, ${n}. Here comes the moon, round and gentle, rising slowly over the trees.`,`The moon says, goodnight, ${n}. I will watch over you all night long.`,RF(n),`One little star, then two, then three. They twinkle, twinkle, just for you.`,`The stars are sleepy too. They blink their tiny eyes, slow and soft.`,`Your pillow is warm. Your blanket is cozy. Your eyes are getting heavy.`,RF(n),`Breathe in slowly. Breathe out slowly. The moon is glowing. The stars are glowing.`,`Goodnight moon. Goodnight stars. Goodnight, ${n}. Sweet dreams.`],
-'ocean and sleepy fish':n=>[`Hush now, ${n}. Can you hear the ocean? Swish, and swoosh, so slow and soft.`,`Down below the water, the little fish are getting sleepy.`,`The blue fish yawns. The yellow fish yawns. The tiny crab curls up in the sand.`,RF(n),`The waves rock back and forth, back and forth, like a gentle cradle.`,`The big whale sings a low, sleepy song. Goodnight, little fish. Goodnight, ${n}.`,`The moon shines on the water, silver and calm.`,RF(n),`Your bed is a soft little boat, floating on the quiet sea.`,`Rock, rock, rock. Goodnight ocean. Goodnight fish. Goodnight, ${n}.`],
-'farm animals':n=>[`Hush now, ${n}. The sun has gone down over the big red barn.`,`The cow says moo, very softly, and lies down in the hay.`,`The sheep are counting each other, one, two, three, and closing their eyes.`,RF(n),`The little piglets snuggle close together, warm and snug.`,`The horse stands quiet in the stable. The ducks tuck their heads under their wings.`,`The farmer turns off the light. Goodnight cow. Goodnight sheep. Goodnight, ${n}.`,RF(n),`The barn is quiet. The farm is quiet. Only the crickets sing, so soft and slow.`,`Everyone on the farm is asleep. Now it is your turn, ${n}. Sweet dreams.`],
-'a little train':n=>[`Hush now, ${n}. A little train is coming home. Chugga chugga, slow and soft.`,`The little train has worked all day. Now it is tired, just like you.`,`It rolls past the hills, past the trees, past the sleepy houses with their lights turned low.`,RF(n),`Chugga chugga, slower now. Choo choo, very quietly, so nobody wakes up.`,`The train pulls into its station. The doors close. The wheels stop.`,`The little train says, goodnight, ${n}. I am home, and I am going to sleep.`,RF(n),`Breathe slow like the train. In, and out. In, and out.`,`Goodnight tracks. Goodnight station. Goodnight little train. Goodnight, ${n}.`],
-'forest friends':n=>[`Hush now, ${n}. Deep in the forest, the trees are whispering goodnight.`,`The little bunny hops into her burrow and curls up in a soft round ball.`,`The fox wraps his fluffy tail around his nose. The baby deer lies down in the moss.`,RF(n),`Up in the tree, the owl says hoo, hoo, very softly. I will watch while you sleep.`,`The bear cub yawns a big yawn and snuggles close to mama bear.`,`The forest is dark and calm and safe. The leaves rustle, slow and gentle.`,RF(n),`Goodnight bunny. Goodnight fox. Goodnight little deer.`,`Goodnight owl. Goodnight bear. Goodnight, ${n}. Sweet dreams.`],
-'clouds and rainbows':n=>[`Hush now, ${n}. Up in the sky, the soft white clouds are drifting slowly.`,`Today there was a rainbow. Red, orange, yellow, green, blue, and purple.`,`Now the rainbow is resting. It folds up its colors and goes to sleep behind the hills.`,RF(n),`The clouds are like pillows, puffy and soft. One looks like a sheep. One looks like a bear.`,`The clouds float by, slower, and slower, and slower.`,`You are floating too, ${n}, light and warm, on a soft little cloud.`,RF(n),`Tomorrow the rainbow will come back. But now it is time to rest.`,`Goodnight clouds. Goodnight rainbow. Goodnight, ${n}. Sweet dreams.`],
+'moon and stars':n=>[
+`[softly] Hi, ${n}... The sun went to bed, and now the sky is dark and cozy. Guess who is peeking through your window? [curious] Is it a big yellow banana? [laughs softly] No, silly... it's the moon! Round and glowing, like a night light in the sky. Can you wave hello to the moon? Wave, wave... that's it. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, look up high... do you see the little stars? Let's count them together. One... two... three. [whispers] So many! Each star is blinking very slowly, like sleepy eyes. Can you blink slowly too? Blink... and blink. [softly] Just like a star. The stars are twinkling just for you tonight. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Ooh, ${n}, guess what the moon is doing? The moon is humming a lullaby, very quietly. Hmm, hmm, hmm. The clouds stop to listen, and the owls stop to listen. [curious] Are you listening too? [softly] Your ears are snuggly, your blanket is warm, and your pillow is soft like a cloud. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, can you take a big slow breath with me? Breathe in... and breathe out. [whispers] One more time... in... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, just like the stars. The whole sky is going to sleep now, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. The moon will watch over you all night long, and the stars will keep twinkling while you dream. Sleep tight. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'ocean and sleepy fish':n=>[
+`[softly] Hi, ${n}... Shh... can you hear that? Swish... swoosh... It's the ocean, rocking back and forth. Down under the water, the little fish are getting sleepy. [curious] Which fish do you think is the sleepiest? Is it the blue one? [laughs softly] Maybe the yellow one. They all give a big fishy yawn. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a tiny crab, walking sideways. Tip, tap, tip, tap. He digs a cozy bed in the soft sand and curls up tight. [whispers] Can you curl up cozy like the crab? Mmm, so snug. The seaweed sways slowly, left... and right... left... and right. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess who is singing, ${n}? It's the big gentle whale! Ooooo... the whale sings a long, low song. [curious] Can you hum with the whale? Hmmmm... [softly] Lovely. The baby fish swim close to their mamas and listen, and their little fins stop wiggling. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, your bed is like a little boat on the quiet sea. Let's breathe like the waves. In... and out. [whispers] In... and out. The moon shines silver on the water. Your arms are floating, your feet are floating, and your eyes are getting very heavy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight fish, goodnight crab, goodnight big gentle whale. The ocean will keep rocking you all night long. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'farm animals':n=>[
+`[softly] Hi, ${n}... The sun is going down behind the big red barn. Do you know what the cow says when she's sleepy? [curious] Does she say woof? [laughs softly] No! She says... moooo, very softly. Then she lies down in the warm, sweet hay. Can you say a sleepy moo? Moooo... perfect. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the little lambs are getting ready for bed. Let's count them as they jump over the fence. One lamb... two lambs... three lambs. [whispers] They are so fluffy, like little clouds with legs. The lambs snuggle together in a cozy pile and close their eyes. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Shh, ${n}, listen... the piglets are snoring! Snore... snort... snore. [laughs softly] Silly piggies. The ducks tuck their heads under their soft wings, and the horse stands still in the stable, dreaming. [curious] What do you think the horse is dreaming about? Apples? Carrots? Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the farmer turns off the lantern, and the whole farm gets dark and quiet. Let's breathe slowly like a sleepy cow. In... and out. [whispers] In... and out. Only the crickets are singing now. Chirp... chirp... so soft and slow. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight cow, goodnight lambs, goodnight snoring piggies. Everyone on the farm is fast asleep, and now it's your turn. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'a little train':n=>[
+`[softly] Hi, ${n}... Do you hear that? Choo choo... It's a little train, coming home after a long busy day. [curious] What do you think the train carried today? Teddy bears? Bananas? [laughs softly] Maybe both! Now the little train is tired, just like you. Chugga chugga... slow and soft. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the train rolls past the green hills and the tall sleepy trees. It goes over a little bridge... clickety clack, clickety clack. [whispers] Can you make the train go slower? Slower... and slower. That's it. The houses have their lights turned down low. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Look, ${n}, the train is passing the duck pond. The ducks say quack... very quietly, so nobody wakes up. [curious] Can you whisper a quack? [softly] Quack... Good job. The moon is following the train, shining a soft light on the tracks all the way home. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little train is pulling into its station now. The wheels go round... and round... and stop. Pssshhh. Let's breathe out like the train. Ahhhh. [whispers] The doors close. The lights go dim. The little train lets out a great big yawn. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight tracks, goodnight station, goodnight little train. The train is home and safe, and so are you. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'forest friends':n=>[
+`[softly] Hi, ${n}... Let's tiptoe into the forest. Shh... The tall trees are swaying gently and whispering goodnight. [curious] Do you know who lives here? A bunny! [laughs softly] She wiggles her nose... wiggle, wiggle. Can you wiggle your nose like a bunny? Then she hops into her burrow and curls up tight. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a fox with a big fluffy tail. He wraps his tail around himself like a cozy blanket. [whispers] Do you have a cozy blanket too? Pull it up snug. The baby deer lies down in the soft green moss, and her mama lies down right beside her. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... up in the tree, the owl is awake. Hoo... hoo... [curious] Can you say hoo like an owl? [softly] Hoo... beautiful. The owl says, I will watch over the forest while everyone sleeps. Then she blinks her big round eyes, very slowly. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little bear cub gives a great big yawn. Ahhh... He snuggles into his mama's warm fur. Let's breathe slowly like the bears. In... and out. [whispers] In... and out. The leaves are rustling, soft and gentle, and the whole forest is getting sleepy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight bunny, goodnight fox, goodnight little deer, goodnight owl and baby bear. The forest is calm and safe. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'clouds and rainbows':n=>[
+`[softly] Hi, ${n}... Look way up in the sky. The clouds are floating by, so slow and so soft. [curious] What shapes do you see? That one looks like a bunny! [laughs softly] And that one looks like a big ice cream cone. The clouds are puffy and white, like the fluffiest pillows in the whole world. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, today there was a rainbow. Do you remember the colors? Red... orange... yellow... green... blue... and purple. [whispers] So pretty. Now the rainbow is sleepy. It folds up all its colors, one by one, and tucks itself behind the hills to rest. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess what, ${n}? You are floating on a soft little cloud too. Up, up, up you go, so gently. [curious] Can you feel how soft it is? [softly] Like a warm, fuzzy blanket. The cloud rocks you slowly, back and forth, back and forth. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's breathe like the wind that pushes the clouds. In... and out. [whispers] In... and out. Your arms are light as feathers. Your legs are light as feathers. Your eyes are getting heavy, and the sky is turning a deep, cozy blue. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight clouds, goodnight rainbow. Tomorrow the rainbow will come back to play, but tonight it's time to rest. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
 };
-const custom=(n,t)=>[`Hush now, ${n}. Tonight we think about ${t}.`,`Close your eyes, ${n}, and picture ${t}, soft and quiet in the evening light.`,`Everything is slowing down. Everything is getting sleepy.`,RF(n),`The day was full of play. Now it is time to rest.`,`${t[0].toUpperCase()+t.slice(1)} is resting too, safe and warm, just like you.`,`Your pillow is soft. Your blanket is cozy. Your eyes are getting heavy.`,RF(n),`Breathe in slowly. Breathe out slowly.`,`Goodnight, ${t}. Goodnight, ${n}. Sweet dreams.`];
-const script=(n,t)=>(SCRIPTS[t]?SCRIPTS[t](n):custom(n,t)).join(' '+B+' ');
-
+const custom=(n,t)=>{const T=t[0].toUpperCase()+t.slice(1);return [
+`[softly] Hi, ${n}... Tonight we are going to think about ${t}. Close your eyes and picture it. [curious] Is it big or small? Is it soft or bumpy? [laughs softly] Maybe a little bit of both. Everything is getting quiet now, and ${t} is getting sleepy too. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, can you imagine ${t} giving a great big yawn? Ahhh... [whispers] Can you yawn too? Ahhh... Very good. The day was full of fun and play, and now it is time for everyone to rest, nice and slow. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... everything around you is quiet. Your pillow is soft. Your blanket is warm. [curious] Can you snuggle down a little deeper? [softly] Mmm, so cozy. ${T} is snuggling down too, safe and warm, just like you. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's take a big slow breath together. In... and out. [whispers] In... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, slowly, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight, ${t}. Tomorrow will be a brand new day for playing, but tonight is for dreaming. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`]};
+const parts=(n,t)=>SCRIPTS[t]?SCRIPTS[t](n):custom(n,t);
+// Expressive models read the [tags] and use the "..." pauses; the older model gets the tags removed and short breaks instead.
+const script=(n,t,expressive)=>expressive?parts(n,t).join('\n\n... ...\n\n'):parts(n,t).map(s=>s.replace(/\[[^\]]+\]\s*/g,'')).join(' <break time="1.2s" /> ');
+const PAUSE=8;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],mode='spoken',music=ls.get('ll-music','musicbox'),current=null;
@@ -159,7 +198,7 @@ function chips(el,items,get,set){
 }
 function modeUI(){
   $('countBox').hidden=mode!=='sung';$('voiceBox').hidden=mode!=='spoken';
-  $('costLine').textContent=mode==='spoken'?'Each new lullaby uses about 1,000 of the free plan\'s 10,000 monthly ElevenLabs credits, so about 10 a month. Replays are free.':'Sung songs need a paid ElevenLabs plan. Each song is about 2.5 minutes of music.';
+  $('costLine').textContent=mode==='spoken'?'Each new lullaby is about 2.5 minutes of speech and uses about 1,600 of the free plan\'s 10,000 monthly ElevenLabs credits, so about 6 a month. Replays are free.':'Sung songs need a paid ElevenLabs plan. Each song is about 2.5 minutes of music.';
 }
 chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
 chips($('modes'),MODES,()=>mode,v=>{mode=v;modeUI()});
@@ -185,11 +224,34 @@ async function loadVoices(){
 $('voice').onchange=e=>ls.set('ll-voice',e.target.value);
 loadVoices();
 
-async function tts(text,voice){
-  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
-    body:JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:0.75,similarity_boost:0.75,style:0,speed:0.82}})});
+let ttsModel=null;
+async function pickModel(){
+  if(ttsModel)return ttsModel;
+  try{const r=await fetch('https://api.elevenlabs.io/v1/models',{headers:{'xi-api-key':key}});
+    if(r.ok){const ms=(await r.json()).filter(m=>m.can_do_text_to_speech).map(m=>m.model_id);
+      ttsModel=ms.find(m=>/^eleven_v4$/.test(m))||ms.find(m=>/^eleven_v3$/.test(m))||ms.find(m=>/v4|v3/.test(m)&&!/flash|turbo|conversational/.test(m))||'eleven_multilingual_v2'}}catch(e){}
+  return ttsModel||'eleven_multilingual_v2';
+}
+async function ttsOnce(name,th,voice,model){
+  const expressive=/v3|v4/.test(model);
+  const settings=expressive?{stability:0.5,similarity_boost:0.75,speed:0.9}:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true,speed:0.88};
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({text:script(name,th,expressive),model_id:model,voice_settings:settings})});
   if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
-  return await r.blob();
+  const j=await r.json();
+  const bin=atob(j.audio_base64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  // Find when the name is spoken, from ElevenLabs' character timings.
+  let gaps=null;const al=j.normalized_alignment||j.alignment;
+  if(al&&al.characters){const txt=al.characters.join('').toLowerCase(),nm=name.toLowerCase(),st=al.character_start_times_seconds,en=al.character_end_times_seconds;
+    const at=[];let i=txt.indexOf(nm);while(i>=0){at.push(st[i]);i=txt.indexOf(nm,i+nm.length)}
+    const dur=en[en.length-1]||0;
+    if(at.length>1){gaps=[];for(let k=1;k<at.length;k++)gaps.push(at[k]-at[k-1]);gaps.push(dur-at[at.length-1]+PAUSE+at[0]);gaps={min:Math.round(Math.min(...gaps)),max:Math.round(Math.max(...gaps)),count:at.length,dur:Math.round(dur)}}}
+  return{blob:new Blob([u8],{type:'audio/mpeg'}),gaps,model};
+}
+async function tts(name,th,voice){
+  const model=await pickModel();
+  try{return await ttsOnce(name,th,voice,model)}
+  catch(e){if(model!=='eleven_multilingual_v2'&&e.status&&e.status!==401&&e.status!==429){ttsModel='eleven_multilingual_v2';return await ttsOnce(name,th,voice,ttsModel)}throw e}
 }
 function songPrompt(name,th,i){return [`A slow, soothing lullaby for a toddler named ${name}, about ${th}.`,`Style: ${STYLES[i%STYLES.length]}. Around 60 BPM, very calm and quiet, warm and safe.`,`Lyrics in simple English a two year old understands, with a short repeating chorus that sings the name "${name}" clearly and gently.`,'No danger, nothing scary, no sudden loud parts. Start softly and end with a long, gentle fade out. No drums.'].join(' ')}
 async function compose(prompt){
@@ -212,8 +274,8 @@ $('make').addEventListener('submit',async ev=>{
   if(!name){msg.textContent='Add your child\'s name.';return}
   if(mode==='spoken'&&!$('voice').value){ls.set('ll-key',key);keyUI();await loadVoices();if(!$('voice').value){msg.className='msg err';msg.textContent='Could not load voices. Check the API key, then try again.';key='';ls.del('ll-key');keyUI();return}}
   $('go').disabled=true;
-  const id=Date.now(),n=mode==='sung'?(+$('count').value||2):1,voice=$('voice').value;
-  const jobs=Array.from({length:n},(_,i)=>({label:mode==='sung'?'Song '+(i+1):'Spoken lullaby',k:`${id}-s${i}`,run:()=>mode==='sung'?compose(songPrompt(name,th,i)):tts(script(name,th),voice)}));
+  let info=null;const id=Date.now(),n=mode==='sung'?(+$('count').value||2):1,voice=$('voice').value;
+  const jobs=Array.from({length:n},(_,i)=>({label:mode==='sung'?'Song '+(i+1):'Spoken lullaby',k:`${id}-s${i}`,run:()=>mode==='sung'?compose(songPrompt(name,th,i)):tts(name,th,voice).then(x=>{info=x;return x.blob})}));
   const prog=$('prog');prog.hidden=false;prog.innerHTML='';
   jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent=mode==='sung'?'Composing':'Recording';li.append(a,b);prog.append(li);j.el=b});
   msg.textContent=mode==='sung'?'Composing. Keep this page open; it takes 1 to 3 minutes.':'Recording the voice. This takes about 20 seconds.';
@@ -223,9 +285,9 @@ $('make').addEventListener('submit',async ev=>{
   if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key')}else ls.set('ll-key',key);
   keyUI();
   if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);return}
-  const pl={id,mode,name,theme:th,songs,at:id};
+  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,model:info&&info.model};
   lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
-  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
+  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.'+(pl.gaps?` The reading is ${pl.gaps.dur} seconds, and ${name}'s name is heard every ${pl.gaps.min} to ${pl.gaps.max} seconds, including the pause between repeats.`:'');
 });
 
 function renderList(){
@@ -250,7 +312,7 @@ async function select(pl){
   for(const k of pl.songs){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
   if(current!==pl)return;
   const n=pl.songs.filter(k=>urls[k]).length;
-  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':'Spoken lullaby, repeating over the music';$('play').disabled=!n;
+  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':'Spoken lullaby, repeating over the music'+(pl.gaps?`. Name every ${pl.gaps.min} to ${pl.gaps.max} seconds.`:'');$('play').disabled=!n;
 }
 
 let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
@@ -310,7 +372,7 @@ async function voiceBuffer(pl){
 function speak(buf,at){
   if(!playing)return;
   const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceGain);s.start(at);voiceSrc=s;
-  s.onended=()=>{if(playing&&voiceSrc===s)speak(buf,ctx.currentTime+12)};
+  s.onended=()=>{if(playing&&voiceSrc===s)speak(buf,ctx.currentTime+PAUSE)};
 }
 // Sung mode: every song element is created and unlocked during the tap, then reused.
 let pool=[];
