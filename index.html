@@ -94,6 +94,7 @@ summary{cursor:pointer;min-height:36px}
       <div class="f"><label>Theme</label><div class="chips" id="themes"></div></div>
       <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train"></div>
       <div class="f" id="voiceBox"><label for="voice">Voice</label><select id="voice"><option value="">Loads after your key is saved</option></select></div>
+      <div class="f" id="speedBox"><label for="speed">Voice speed</label><select id="speed"><option value="0.7">Slowest</option><option value="0.8" selected>Slower</option><option value="0.9">Gentle</option><option value="1">Normal</option></select></div>
       <div class="f"><label>Mode</label><div class="chips" id="modes"></div></div>
       <div class="f" id="countBox" hidden><label for="count">Number of songs</label><select id="count"><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option></select></div>
       <button class="go" id="go" type="submit">Make lullaby</button>
@@ -197,7 +198,7 @@ function chips(el,items,get,set){
     b.onclick=()=>{set(v);[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};el.append(b)});
 }
 function modeUI(){
-  $('countBox').hidden=mode!=='sung';$('voiceBox').hidden=mode!=='spoken';
+  $('countBox').hidden=mode!=='sung';$('voiceBox').hidden=mode!=='spoken';$('speedBox').hidden=mode!=='spoken';
   $('costLine').textContent=mode==='spoken'?'Each new lullaby is about 2.5 minutes of speech and uses about 1,600 of the free plan\'s 10,000 monthly ElevenLabs credits, so about 6 a month. Replays are free.':'Sung songs need a paid ElevenLabs plan. Each song is about 2.5 minutes of music.';
 }
 chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
@@ -222,6 +223,8 @@ async function loadVoices(){
   }catch(e){}
 }
 $('voice').onchange=e=>ls.set('ll-voice',e.target.value);
+{const sv=ls.get('ll-speed','');if(sv&&[...$('speed').options].some(o=>o.value===sv))$('speed').value=sv}
+$('speed').onchange=e=>ls.set('ll-speed',e.target.value);
 loadVoices();
 
 let ttsModel=null;
@@ -234,7 +237,8 @@ async function pickModel(){
 }
 async function ttsOnce(name,th,voice,model){
   const expressive=/v3|v4/.test(model);
-  const settings=expressive?{stability:0.5,similarity_boost:0.75,speed:0.9}:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true,speed:0.88};
+  const speed=Math.min(1.2,Math.max(0.7,+$('speed').value||0.8));
+  const settings=expressive?{stability:0.5,similarity_boost:0.75,speed}:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true,speed};
   const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
     body:JSON.stringify({text:script(name,th,expressive),model_id:model,voice_settings:settings})});
   if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
@@ -285,7 +289,7 @@ $('make').addEventListener('submit',async ev=>{
   if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key')}else ls.set('ll-key',key);
   keyUI();
   if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);return}
-  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,model:info&&info.model};
+  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,model:info&&info.model,speed:mode==='spoken'?$('speed').options[$('speed').selectedIndex].text:null};
   lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
   msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.'+(pl.gaps?` The reading is ${pl.gaps.dur} seconds, and ${name}'s name is heard every ${pl.gaps.min} to ${pl.gaps.max} seconds, including the pause between repeats.`:'');
 });
@@ -297,7 +301,7 @@ function renderList(){
     const row=document.createElement('div');row.className='item';
     const b=document.createElement('button');b.type='button';b.className='pick';b.setAttribute('aria-current',String(current?.id===pl.id));
     const t=document.createElement('b');t.textContent=pl.name+': '+pl.theme;const sm=document.createElement('small');
-    sm.textContent=(pl.mode==='sung'?pl.songs.length+' songs':'Spoken')+' · '+new Date(pl.at).toLocaleDateString();
+    sm.textContent=(pl.mode==='sung'?pl.songs.length+' songs':'Spoken'+(pl.speed?', '+pl.speed.toLowerCase():''))+' · '+new Date(pl.at).toLocaleDateString();
     b.append(t,sm);b.onclick=()=>{stop(true);select(pl)};
     const d=document.createElement('button');d.type='button';d.className='del';d.textContent='Delete';
     d.onclick=()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='';d.textContent='Delete'},3000);return}
