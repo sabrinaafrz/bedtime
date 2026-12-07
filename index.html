@@ -93,9 +93,10 @@ summary{cursor:pointer;min-height:36px}
       <div class="f"><label for="name">Child's name</label><input type="text" id="name" autocomplete="off" placeholder="Ayaan"></div>
       <div class="f"><label>Theme</label><div class="chips" id="themes"></div></div>
       <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train going to sleep"></div>
+      <div class="f"><label for="count">Number of songs</label><select id="count"><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option></select></div>
       <div class="f"><label>Background sound</label><div class="chips" id="ambients"></div></div>
       <button class="go" id="go" type="submit">Make playlist</button>
-      <p class="cost">4 sung lullabies plus a background track, charged to your ElevenLabs account. Takes 1 to 3 minutes.</p>
+      <p class="cost">Each song is about 2.5 minutes of music and the background is 2 minutes, charged to your ElevenLabs account. Songs repeat to fill the 30 minutes.</p>
     </form>
     <ul class="prog" id="prog" hidden></ul>
     <p class="msg" id="mkMsg"></p>
@@ -122,7 +123,7 @@ summary{cursor:pointer;min-height:36px}
 <script>
 {
 const THEMES=['moon and stars','ocean and sleepy fish','farm animals saying goodnight','a little train going home','forest friends','clouds and rainbows'];
-const AMBS=[['rain','Rain'],['pad','Soft pad'],['musicbox','Music box'],['ocean','Ocean']];
+const AMBS=[['rain','Rain'],['pad','Soft pad'],['musicbox','Music box'],['ocean','Ocean'],['none','None']];
 const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
 const AMB_PROMPT={rain:'gentle steady rain on a window with a very soft warm low synth pad underneath',pad:'very slow warm ambient synth pad, deep and soft, a few sustained notes in C major',musicbox:'distant slow music box notes over a soft warm pad, sparse and sleepy',ocean:'soft ocean waves on a sandy shore with a faint warm pad'};
 const $=id=>document.getElementById(id);
@@ -179,19 +180,20 @@ $('make').addEventListener('submit',async ev=>{
   if(!name){msg.textContent='Add your child\'s name.';return}
   $('go').disabled=true;
   const id=Date.now();
-  const jobs=[0,1,2,3].map(i=>({label:'Song '+(i+1),k:`${id}-s${i}`,run:()=>compose(songPrompt(name,th,i),150000,false)}))
-    .concat([{label:'Background',k:`${id}-bg`,run:()=>compose(ambPrompt(amb),120000,true)}]);
+  const n=+$('count').value||2;
+  const jobs=Array.from({length:n},(_,i)=>i).map(i=>({label:'Song '+(i+1),k:`${id}-s${i}`,run:()=>compose(songPrompt(name,th,i),150000,false)}))
+    .concat(amb==='none'?[]:[{label:'Background',k:`${id}-bg`,run:()=>compose(ambPrompt(amb),120000,true)}]);
   const prog=$('prog');prog.hidden=false;prog.innerHTML='';
   jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent='Composing';li.append(a,b);prog.append(li);j.el=b});
-  msg.textContent='Composing all five tracks at once. Keep this page open.';
+  msg.textContent='Composing '+jobs.length+' tracks at once. Keep this page open.';
   await Promise.all(jobs.map(j=>j.run().then(async b=>{await putA(j.k,b);j.ok=true;j.el.textContent='Ready';j.el.className='s ok'}).catch(e=>{j.err=e;j.el.textContent='Failed';j.el.className='s err'})));
   $('go').disabled=false;
-  const songs=jobs.slice(0,4).filter(j=>j.ok).map(j=>j.k),bg=jobs[4].ok?jobs[4].k:null;
+  const songs=jobs.slice(0,n).filter(j=>j.ok).map(j=>j.k),bg=jobs[n]&&jobs[n].ok?jobs[n].k:null;
   if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key');keyUI()}else{ls.set('ll-key',key);keyUI()}
   if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);if(bg)delA(bg);return}
   const pl={id,name,theme:th,amb,songs,bg,at:id};
   lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
-  msg.className='msg';msg.textContent=songs.length<4?`Made ${songs.length} of 4 songs. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
+  msg.className='msg';msg.textContent=songs.length<n?`Made ${songs.length} of ${n} songs. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
 });
 
 function renderList(){
