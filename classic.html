@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1028">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Lullaby Playlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender
+   IDEA a nightlight radio: one big moon button, a voice and a music box under the stars
+   PICTURE night sky with moon; a ring around the moon empties as the minutes pass
+   COLOUR night #121838, moonlight #f4e7b5, lavender #a9a3ee, ink #eef0ff
+   TYPE Fraunces 600 + Literata
+   LAYOUT phone first: sky, maker card, player; laptop: maker left, player right */
+:root{color-scheme:dark;--bg:#121838;--deep:#0b1028;--panel:#1a2250;--line:#2f3a7a;--ink:#eef0ff;--soft:#b9bfe6;--moon:#f4e7b5;--lav:#a9a3ee;--bad:#ffb3b3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.sky{position:relative;height:calc(190px + env(safe-area-inset-top,0px));background:linear-gradient(#060a20,#121838)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .t{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:18px}
+h1{font:600 clamp(32px,6vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0;color:var(--moon)}
+.sky p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.band{padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:880px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+h2{font:600 22px/1.2 Fraunces,serif;margin:0 0 14px;color:var(--moon)}
+label{display:block;font-size:14px;color:var(--soft);margin:0 0 6px}
+input[type=text],input[type=password],select{width:100%;font-size:16px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
+.f{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:#151a40}
+.go{width:100%;min-height:52px;font:600 18px Fraunces,serif;background:var(--moon);color:#1a1f45;border:0;border-radius:14px;cursor:pointer}
+.go:disabled{opacity:.5}
+.cost{font-size:13px;color:var(--soft);margin:8px 0 0;text-align:center}
+.prog{list-style:none;margin:14px 0 0;padding:0;font-size:15px}
+.prog li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.prog .s{color:var(--soft);white-space:nowrap}.prog .ok{color:var(--moon)}.prog .err{color:var(--bad)}
+.player{display:grid;gap:18px}
+.moonbtn{justify-self:center;width:min(220px,60vw);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.moonbtn:disabled{opacity:.5;cursor:default}
+.moonbtn svg{width:100%;height:100%}
+.moonbtn span{position:absolute;inset:0;display:grid;place-items:center;font:600 22px Fraunces,serif;color:#1a1f45}
+.now{text-align:center}
+.now b{display:block;font:600 22px/1.25 Fraunces,serif;color:var(--moon)}
+.now small{color:var(--soft);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);margin:0;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--lav)}
+input[type=range]{width:100%;accent-color:var(--moon);height:36px}
+.item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.item .pick{flex:1;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer}
+.item .pick[aria-current=true] b{color:var(--moon)}
+.item b{display:block;font-weight:500}
+.item small{color:var(--soft);font-size:13px}
+.item .del{background:none;border:1px solid var(--line);border-radius:8px;color:var(--soft);font-size:13px;padding:6px 10px;min-height:36px;cursor:pointer}
+.empty{color:var(--soft)}
+.msg{font-size:14px;color:var(--soft);min-height:20px;margin:10px 0 0}
+.msg.err{color:var(--bad)}
+details{margin-top:6px;font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:36px}
+.link{background:none;border:0;color:var(--lav);text-decoration:underline;padding:0;cursor:pointer;font-size:14px}
+@keyframes tw{50%{opacity:.2}}
+.playing .star{animation:tw 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.playing .star{animation:none}}
+</style>
+</head>
+<body>
+<header class="sky" id="sky">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e7b5" stop-opacity=".3"/><stop offset="1" stop-color="#f4e7b5" stop-opacity="0"/></radialGradient>
+    <mask id="cr"><rect width="1000" height="200" fill="#fff"/><circle cx="878" cy="58" r="40" fill="#000"/></mask></defs>
+    <circle cx="855" cy="72" r="100" fill="url(#g)"/><circle cx="855" cy="72" r="44" fill="#f4e7b5" mask="url(#cr)"/>
+    <g id="stars"></g>
+    <path d="M480 200 C620 150 780 140 1000 164 L1000 200 Z" fill="#0b1028"/>
+  </svg>
+  <div class="t"><h1>Lullaby Playlist</h1><p>A name and a theme in. Thirty minutes of bedtime out.</p></div>
+</header>
+
+<main class="band">
+<div class="wrap">
+  <section class="card">
+    <h2>Make a lullaby</h2>
+    <form id="make">
+      <div class="f" id="keyBox" hidden><label for="key">ElevenLabs API key (saved only on this device)</label><input type="password" id="key" autocomplete="off" spellcheck="false"></div>
+      <div class="f"><label for="name">Child's name</label><input type="text" id="name" autocomplete="off" placeholder="Ayaan"></div>
+      <div class="f"><label>Theme</label><div class="chips" id="themes"></div></div>
+      <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train"></div>
+      <div class="f" id="voiceBox"><label for="voice">Voice</label><select id="voice"><option value="">Loads after your key is saved</option></select></div>
+      <div class="f" id="speedBox"><label for="speed">Voice speed</label><select id="speed"><option value="0.7">Slowest</option><option value="0.8" selected>Slower</option><option value="0.9">Gentle</option><option value="1">Normal</option></select></div>
+      <div class="f"><label>Mode</label><div class="chips" id="modes"></div></div>
+      <div class="f" id="countBox" hidden><label for="count">Number of songs</label><select id="count"><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option></select></div>
+      <button class="go" id="go" type="submit">Make lullaby</button>
+      <p class="cost" id="costLine"></p>
+    </form>
+    <ul class="prog" id="prog" hidden></ul>
+    <p class="msg" id="mkMsg"></p>
+    <p class="msg" id="keyLine" hidden>API key saved on this device. <button class="link" id="forget" type="button">Forget key</button></p>
+  </section>
+
+  <section class="card player">
+    <div class="now"><b id="nowTitle">Nothing made yet</b><small id="nowSub">Make one, or pick a saved one below.</small></div>
+    <button class="moonbtn" id="play" type="button" aria-label="Play" disabled>
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#2a3370"/><circle id="ring" cx="100" cy="100" r="96" fill="none" stroke="#a9a3ee" stroke-width="6" stroke-dasharray="603" stroke-dashoffset="603" transform="rotate(-90 100 100)" stroke-linecap="round"/><circle cx="100" cy="100" r="78" fill="#f4e7b5"/></svg>
+      <span id="playLbl">Play</span>
+    </button>
+    <div class="f" style="margin:0"><label>Background music</label><div class="chips" id="ambients"></div></div>
+    <div class="row">
+      <div><label for="dur">Play for</label><select id="dur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="0">Until I stop it</option></select></div>
+      <div><label for="amb">Music volume</label><input type="range" id="amb" min="0" max="1" step="0.05" value="0.5"></div>
+    </div>
+    <div><label for="pace">Playback pace (no new recording needed)</label><select id="pace"><option value="1">As recorded</option><option value="0.85">Slow</option><option value="0.72">Slower</option><option value="0.6">Much slower</option><option value="0.5">Slowest</option></select></div>
+    <label class="tog"><input type="checkbox" id="awake" checked> Keep screen awake while playing</label>
+    <div id="list"></div>
+    <details><summary>How it plays</summary>The voice repeats with a short musical pause between readings, and the background music never stops until the timer ends. The last minute fades slowly to silence. Recordings are saved on this device, so replays are free and work offline. On iPhone, locking the screen may pause it, so leave the screen on and turned down.</details>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const THEMES=['bedtime routine','dinner time','moon and stars','ocean and sleepy fish','farm animals','a little train','forest friends','clouds and rainbows'];
+const MODES=[['spoken','Spoken (free plan)'],['sung','Sung (paid plan)']];
+const MUSIC=[['playful','Playful'],['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
+const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
+// Each story has five parts. Every part opens with the child's name, and each part
+// takes roughly 25 to 40 seconds to read, so the name comes back about every 30 to 45 seconds.
+// Words in [brackets] are stage directions for ElevenLabs' expressive voice models.
+const SCRIPTS={
+'bedtime routine':n=>[
+`[sings] ${n}, ${n}, the day is done... goodbye to the sky, and goodbye to the sun. [softly] It's time for our nighttime routine, ${n}. [curious] Are you ready? What do we do first?`,
+`Bath time, ${n}! Splish... splash... warm and bubbly. [laughs softly] Can you pop a bubble? Pop! [sings] Wash your toes, and wash your nose... ${n} is clean from head to toes.`,
+`Now pajamas, ${n}. One arm in... two arms in... one leg... two legs. [curious] Which pajamas tonight, ${n}? The ones with stars? [sings] Soft and snug, warm as a hug... ${n} is cozy as a bug.`,
+`Brush, brush, ${n}... let's brush your teeth. Up and down... round and round. [laughs softly] Show me your big smile, ${n}! [sings] Shiny teeth, so clean and bright... ${n} is ready for the night.`,
+`Story time, ${n}. Climb into bed and pick a book. [whispers] Turn the page... slowly... slowly. [softly] Now the book goes back on the shelf. Hugs for ${n}... one big hug... and one more.`,
+`The lights go off, ${n}... click. The room is dark and quiet and safe. [sings] Close your eyes, it's time to rest... ${n}, ${n}, you're the best. [whispers] Goodnight, ${n}... sleep tight.`],
+'dinner time':n=>[
+`[excited] ${n}! It's dinner time! Ding, ding, ding! [curious] Do you hear that? Rumble, rumble... grumble, grumble... [laughs] Is that a lion? No, silly... it's your tummy! Your tummy says, feed me, ${n}! Feed me!`,
+`First, ${n}, here come the crunchy carrots. CRUNCH! CRUNCH! [laughs] So loud! A little bunny peeks in the window and says, can I have a crunch too? [curious] Can you make a carrot crunch, ${n}? Crunch, crunch, crunch!`,
+`Now the noodles, ${n}... long, wiggly, wobbly noodles. Sluuuurp! [laughs] One noodle is SO long, it goes all the way up to your nose! [mischievously] Boop! Can you slurp a noodle, ${n}? Sluuuurp!`,
+`Uh oh, ${n}... here come the little green peas. Pop! Pop! Pop! [excited] One pea rolls off the plate... roll, roll, roll... and the puppy goes... chomp! [laughs] Silly puppy! How many peas can you eat, ${n}? One... two... three!`,
+`Then a big drink of water, ${n}. Glug, glug, glug! Ahhhh. [laughs] And then... a tiny little burp! [gasps] Oh! What do we say, ${n}? Excuse me! [laughs softly] Good job.`,
+`Yum, yum, ${n}, your tummy is happy now. [softly] Rub your tummy round and round... mmm... no more grumbles. Thank you for the yummy dinner! [whispers] And now, ${n}... it's almost bath time.`],
+'moon and stars':n=>[
+`[softly] Hi, ${n}... The sun went to bed, and now the sky is dark and cozy. Guess who is peeking through your window? [curious] Is it a big yellow banana? [laughs softly] No, silly... it's the moon! Round and glowing, like a night light in the sky. Can you wave hello to the moon? Wave, wave... that's it. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, look up high... do you see the little stars? Let's count them together. One... two... three. [whispers] So many! Each star is blinking very slowly, like sleepy eyes. Can you blink slowly too? Blink... and blink. [softly] Just like a star. The stars are twinkling just for you tonight. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Ooh, ${n}, guess what the moon is doing? The moon is humming a lullaby, very quietly. Hmm, hmm, hmm. The clouds stop to listen, and the owls stop to listen. [curious] Are you listening too? [softly] Your ears are snuggly, your blanket is warm, and your pillow is soft like a cloud. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, can you take a big slow breath with me? Breathe in... and breathe out. [whispers] One more time... in... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, just like the stars. The whole sky is going to sleep now, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. The moon will watch over you all night long, and the stars will keep twinkling while you dream. Sleep tight. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'ocean and sleepy fish':n=>[
+`[softly] Hi, ${n}... Shh... can you hear that? Swish... swoosh... It's the ocean, rocking back and forth. Down under the water, the little fish are getting sleepy. [curious] Which fish do you think is the sleepiest? Is it the blue one? [laughs softly] Maybe the yellow one. They all give a big fishy yawn. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a tiny crab, walking sideways. Tip, tap, tip, tap. He digs a cozy bed in the soft sand and curls up tight. [whispers] Can you curl up cozy like the crab? Mmm, so snug. The seaweed sways slowly, left... and right... left... and right. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess who is singing, ${n}? It's the big gentle whale! Ooooo... the whale sings a long, low song. [curious] Can you hum with the whale? Hmmmm... [softly] Lovely. The baby fish swim close to their mamas and listen, and their little fins stop wiggling. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, your bed is like a little boat on the quiet sea. Let's breathe like the waves. In... and out. [whispers] In... and out. The moon shines silver on the water. Your arms are floating, your feet are floating, and your eyes are getting very heavy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight fish, goodnight crab, goodnight big gentle whale. The ocean will keep rocking you all night long. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'farm animals':n=>[
+`[softly] Hi, ${n}... The sun is going down behind the big red barn. Do you know what the cow says when she's sleepy? [curious] Does she say woof? [laughs softly] No! She says... moooo, very softly. Then she lies down in the warm, sweet hay. Can you say a sleepy moo? Moooo... perfect. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the little lambs are getting ready for bed. Let's count them as they jump over the fence. One lamb... two lambs... three lambs. [whispers] They are so fluffy, like little clouds with legs. The lambs snuggle together in a cozy pile and close their eyes. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Shh, ${n}, listen... the piglets are snoring! Snore... snort... snore. [laughs softly] Silly piggies. The ducks tuck their heads under their soft wings, and the horse stands still in the stable, dreaming. [curious] What do you think the horse is dreaming about? Apples? Carrots? Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the farmer turns off the lantern, and the whole farm gets dark and quiet. Let's breathe slowly like a sleepy cow. In... and out. [whispers] In... and out. Only the crickets are singing now. Chirp... chirp... so soft and slow. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight cow, goodnight lambs, goodnight snoring piggies. Everyone on the farm is fast asleep, and now it's your turn. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'a little train':n=>[
+`[softly] Hi, ${n}... Do you hear that? Choo choo... It's a little train, coming home after a long busy day. [curious] What do you think the train carried today? Teddy bears? Bananas? [laughs softly] Maybe both! Now the little train is tired, just like you. Chugga chugga... slow and soft. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, the train rolls past the green hills and the tall sleepy trees. It goes over a little bridge... clickety clack, clickety clack. [whispers] Can you make the train go slower? Slower... and slower. That's it. The houses have their lights turned down low. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Look, ${n}, the train is passing the duck pond. The ducks say quack... very quietly, so nobody wakes up. [curious] Can you whisper a quack? [softly] Quack... Good job. The moon is following the train, shining a soft light on the tracks all the way home. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little train is pulling into its station now. The wheels go round... and round... and stop. Pssshhh. Let's breathe out like the train. Ahhhh. [whispers] The doors close. The lights go dim. The little train lets out a great big yawn. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight tracks, goodnight station, goodnight little train. The train is home and safe, and so are you. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'forest friends':n=>[
+`[softly] Hi, ${n}... Let's tiptoe into the forest. Shh... The tall trees are swaying gently and whispering goodnight. [curious] Do you know who lives here? A bunny! [laughs softly] She wiggles her nose... wiggle, wiggle. Can you wiggle your nose like a bunny? Then she hops into her burrow and curls up tight. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, here comes a fox with a big fluffy tail. He wraps his tail around himself like a cozy blanket. [whispers] Do you have a cozy blanket too? Pull it up snug. The baby deer lies down in the soft green moss, and her mama lies down right beside her. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... up in the tree, the owl is awake. Hoo... hoo... [curious] Can you say hoo like an owl? [softly] Hoo... beautiful. The owl says, I will watch over the forest while everyone sleeps. Then she blinks her big round eyes, very slowly. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, the little bear cub gives a great big yawn. Ahhh... He snuggles into his mama's warm fur. Let's breathe slowly like the bears. In... and out. [whispers] In... and out. The leaves are rustling, soft and gentle, and the whole forest is getting sleepy. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight bunny, goodnight fox, goodnight little deer, goodnight owl and baby bear. The forest is calm and safe. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+'clouds and rainbows':n=>[
+`[softly] Hi, ${n}... Look way up in the sky. The clouds are floating by, so slow and so soft. [curious] What shapes do you see? That one looks like a bunny! [laughs softly] And that one looks like a big ice cream cone. The clouds are puffy and white, like the fluffiest pillows in the whole world. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, today there was a rainbow. Do you remember the colors? Red... orange... yellow... green... blue... and purple. [whispers] So pretty. Now the rainbow is sleepy. It folds up all its colors, one by one, and tucks itself behind the hills to rest. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Guess what, ${n}? You are floating on a soft little cloud too. Up, up, up you go, so gently. [curious] Can you feel how soft it is? [softly] Like a warm, fuzzy blanket. The cloud rocks you slowly, back and forth, back and forth. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's breathe like the wind that pushes the clouds. In... and out. [whispers] In... and out. Your arms are light as feathers. Your legs are light as feathers. Your eyes are getting heavy, and the sky is turning a deep, cozy blue. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight clouds, goodnight rainbow. Tomorrow the rainbow will come back to play, but tonight it's time to rest. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`],
+};
+const custom=(n,t)=>{const T=t[0].toUpperCase()+t.slice(1);return [
+`[softly] Hi, ${n}... Tonight we are going to think about ${t}. Close your eyes and picture it. [curious] Is it big or small? Is it soft or bumpy? [laughs softly] Maybe a little bit of both. Everything is getting quiet now, and ${t} is getting sleepy too. Everything is slowing down now... nice and easy, nice and slow.`,
+`${n}, can you imagine ${t} giving a great big yawn? Ahhh... [whispers] Can you yawn too? Ahhh... Very good. The day was full of fun and play, and now it is time for everyone to rest, nice and slow. [softly] Mmm... everything feels so calm and cozy tonight.`,
+`Listen, ${n}... everything around you is quiet. Your pillow is soft. Your blanket is warm. [curious] Can you snuggle down a little deeper? [softly] Mmm, so cozy. ${T} is snuggling down too, safe and warm, just like you. Shh... it's so quiet and peaceful here, and you are safe and warm.`,
+`${n}, let's take a big slow breath together. In... and out. [whispers] In... and out. Your arms are getting heavy. Your legs are getting heavy. Your eyes want to close, slowly, slowly, slowly. [softly] That's it... nice and slow. You are doing so well.`,
+`[softly] Goodnight, ${n}. Goodnight, ${t}. Tomorrow will be a brand new day for playing, but tonight is for dreaming. Close your eyes now... and drift away, slowly, like a little feather. [whispers] Sweet dreams... goodnight, little one.`]};
+const parts=(n,t)=>SCRIPTS[t]?SCRIPTS[t](n):custom(n,t);
+// Expressive models read the [tags] and use the "..." pauses; the older model gets the tags removed and short breaks instead.
+const script=(n,t,expressive)=>expressive?parts(n,t).join('\n\n... ...\n\n'):parts(n,t).map(s=>s.replace(/\[[^\]]+\]\s*/g,'')).join(' <break time="1.2s" /> ');
+const PAUSE=8;
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],pace=+ls.get('ll-pace','0.72')||0.72,mode='spoken',music=ls.get('ll-music','musicbox'),current=null;
+
+const dbp=new Promise((res,rej)=>{const q=indexedDB.open('lullabies',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idb=(m,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',m);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const putA=(k,b)=>idb('readwrite',s=>s.put(b,k)),getA=k=>idb('readonly',s=>s.get(k)),delA=k=>idb('readwrite',s=>s.delete(k));
+try{navigator.storage?.persist?.()}catch(e){}
+
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:60},()=>`<circle class="star" cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*150).toFixed(0)}" r="${(.6+rnd()*1.6).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}" style="animation-delay:-${(rnd()*3).toFixed(1)}s"/>`).join('');
+
+function chips(el,items,get,set){
+  el.innerHTML='';
+  items.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(get()===v));
+    b.onclick=()=>{set(v);[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};el.append(b)});
+}
+function modeUI(){
+  $('countBox').hidden=mode!=='sung';$('voiceBox').hidden=mode!=='spoken';$('speedBox').hidden=mode!=='spoken';
+  $('costLine').textContent=mode==='spoken'?'Each new lullaby is about 2.5 minutes of speech and uses about 1,600 of the free plan\'s 10,000 monthly ElevenLabs credits, so about 6 a month. Replays are free.':'Sung songs need a paid ElevenLabs plan. Each song is about 2.5 minutes of music.';
+}
+chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
+chips($('modes'),MODES,()=>mode,v=>{mode=v;modeUI()});
+chips($('ambients'),MUSIC,()=>music,v=>{music=v;if(!(current&&current.theme==='dinner time'))ls.set('ll-music',v);if(playing){stopMusic();startMusic()}});
+modeUI();
+function keyUI(){$('keyBox').hidden=!!key;$('keyLine').hidden=!key}
+keyUI();
+$('forget').onclick=()=>{key='';ls.del('ll-key');keyUI()};
+
+const PREF=['Lily','Sarah','Alice','Matilda','Jessica','Laura','Charlotte'];
+async function loadVoices(){
+  if(!key)return;
+  try{
+    const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':key}});
+    if(!r.ok)return;const j=await r.json();const vs=(j.voices||[]).map(v=>({id:v.voice_id,name:v.name||'Voice'}));
+    if(!vs.length)return;
+    const rank=v=>{const i=PREF.findIndex(p=>v.name.startsWith(p));return i<0?99:i};vs.sort((a,b)=>rank(a)-rank(b));
+    const sel=$('voice'),saved=ls.get('ll-voice','');sel.innerHTML='';
+    vs.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.name;sel.append(o)});
+    if(saved&&vs.some(v=>v.id===saved))sel.value=saved;
+  }catch(e){}
+}
+$('voice').onchange=e=>ls.set('ll-voice',e.target.value);
+{const sv=ls.get('ll-speed','');if(sv&&[...$('speed').options].some(o=>o.value===sv))$('speed').value=sv}
+$('speed').onchange=e=>ls.set('ll-speed',e.target.value);
+loadVoices();
+
+let ttsModel=null;
+async function pickModel(){
+  if(ttsModel)return ttsModel;
+  try{const r=await fetch('https://api.elevenlabs.io/v1/models',{headers:{'xi-api-key':key}});
+    if(r.ok){const ms=(await r.json()).filter(m=>m.can_do_text_to_speech).map(m=>m.model_id);
+      ttsModel=ms.find(m=>/^eleven_v4$/.test(m))||ms.find(m=>/^eleven_v3$/.test(m))||ms.find(m=>/v4|v3/.test(m)&&!/flash|turbo|conversational/.test(m))||'eleven_multilingual_v2'}}catch(e){}
+  return ttsModel||'eleven_multilingual_v2';
+}
+async function ttsOnce(name,th,voice,model){
+  const expressive=/v3|v4/.test(model);
+  const speed=Math.min(1.2,Math.max(0.7,+$('speed').value||0.8));
+  const settings=expressive?{stability:0.5,similarity_boost:0.75,speed}:{stability:0.4,similarity_boost:0.8,style:0.3,use_speaker_boost:true,speed};
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({text:script(name,th,expressive),model_id:model,voice_settings:settings})});
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
+  const j=await r.json();
+  const bin=atob(j.audio_base64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  // Find when the name is spoken, from ElevenLabs' character timings.
+  let gaps=null,timing=null;const al=j.normalized_alignment||j.alignment;
+  if(al&&al.characters){const txt=al.characters.join('').toLowerCase(),nm=name.toLowerCase(),st=al.character_start_times_seconds,en=al.character_end_times_seconds;
+    const at=[];let i=txt.indexOf(nm);while(i>=0){at.push(st[i]);i=txt.indexOf(nm,i+nm.length)}
+    const dur=en[en.length-1]||0;
+    const pp=[];for(let c=0;c<txt.length-1;c++){const ch=txt[c];if('.?!,'.includes(ch)&&/\s/.test(txt[c+1]||' ')&&txt[c-1]!=='.')pp.push([+en[c].toFixed(2),ch===','?0.4:1])}
+    timing={nt:at.map(x=>+x.toFixed(2)),pp,dur:+dur.toFixed(2)};
+    if(at.length>1){gaps=[];for(let k=1;k<at.length;k++)gaps.push(at[k]-at[k-1]);gaps.push(dur-at[at.length-1]+PAUSE+at[0]);gaps={min:Math.round(Math.min(...gaps)),max:Math.round(Math.max(...gaps)),count:at.length,dur:Math.round(dur)}}}
+  return{blob:new Blob([u8],{type:'audio/mpeg'}),gaps,model,timing};
+}
+async function tts(name,th,voice){
+  const model=await pickModel();
+  try{return await ttsOnce(name,th,voice,model)}
+  catch(e){if(model!=='eleven_multilingual_v2'&&e.status&&e.status!==401&&e.status!==429){ttsModel='eleven_multilingual_v2';return await ttsOnce(name,th,voice,ttsModel)}throw e}
+}
+function songPrompt(name,th,i){return [`A slow, soothing lullaby for a toddler named ${name}, about ${th}.`,`Style: ${STYLES[i%STYLES.length]}. Around 60 BPM, very calm and quiet, warm and safe.`,`Lyrics in simple English a two year old understands, with a short repeating chorus that sings the name "${name}" clearly and gently.`,'No danger, nothing scary, no sudden loud parts. Start softly and end with a long, gentle fade out. No drums.'].join(' ')}
+async function compose(prompt){
+  const r=await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({prompt,music_length_ms:150000,model_id:'music_v2'})});
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,400)}catch(e){}throw{status:r.status,detail:d}}
+  return await r.blob();
+}
+function why(e){
+  if(!e||!e.status)return 'Could not reach ElevenLabs. Check the connection and try again.';
+  let d=e.detail||'';try{const j=JSON.parse(d);d=j.detail?.message||j.detail?.status||j.message||d}catch(x){}
+  if(e.status===401)return 'ElevenLabs did not accept the API key. Tap Make lullaby again and paste the key. '+d;
+  return 'ElevenLabs refused (error '+e.status+'): '+String(d).slice(0,240);
+}
+
+$('make').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const msg=$('mkMsg');msg.className='msg';msg.textContent='';
+  if(!key){key=$('key').value.trim();if(!key){msg.textContent='Paste your ElevenLabs API key first.';return}}
+  const name=$('name').value.trim(),th=$('theme').value.trim()||theme;
+  if(!name){msg.textContent='Add your child\'s name.';return}
+  if(mode==='spoken'&&!$('voice').value){ls.set('ll-key',key);keyUI();await loadVoices();if(!$('voice').value){msg.className='msg err';msg.textContent='Could not load voices. Check the API key, then try again.';key='';ls.del('ll-key');keyUI();return}}
+  $('go').disabled=true;
+  let info=null;const id=Date.now(),n=mode==='sung'?(+$('count').value||2):1,voice=$('voice').value;
+  const jobs=Array.from({length:n},(_,i)=>({label:mode==='sung'?'Song '+(i+1):'Spoken lullaby',k:`${id}-s${i}`,run:()=>mode==='sung'?compose(songPrompt(name,th,i)):tts(name,th,voice).then(x=>{info=x;return x.blob})}));
+  const prog=$('prog');prog.hidden=false;prog.innerHTML='';
+  jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent=mode==='sung'?'Composing':'Recording';li.append(a,b);prog.append(li);j.el=b});
+  msg.textContent=mode==='sung'?'Composing. Keep this page open; it takes 1 to 3 minutes.':'Recording the voice. This takes about 20 seconds.';
+  await Promise.all(jobs.map(j=>j.run().then(async b=>{await putA(j.k,b);j.ok=true;j.el.textContent='Ready';j.el.className='s ok'}).catch(e=>{j.err=e;j.el.textContent='Failed';j.el.className='s err'})));
+  $('go').disabled=false;
+  const songs=jobs.filter(j=>j.ok).map(j=>j.k);
+  if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key')}else ls.set('ll-key',key);
+  keyUI();
+  if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);return}
+  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,timing:info&&info.timing,model:info&&info.model,speed:mode==='spoken'?$('speed').options[$('speed').selectedIndex].text:null};
+  lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
+  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.'+(paceInfo(pl)?' '+paceInfo(pl):'');
+});
+
+function renderList(){
+  const el=$('list');el.innerHTML='';
+  if(!lists.length){const p=document.createElement('p');p.className='empty';p.textContent='Saved lullabies appear here and replay for free.';el.append(p);return}
+  lists.forEach(pl=>{
+    const row=document.createElement('div');row.className='item';
+    const b=document.createElement('button');b.type='button';b.className='pick';b.setAttribute('aria-current',String(current?.id===pl.id));
+    const t=document.createElement('b');t.textContent=pl.name+': '+pl.theme;const sm=document.createElement('small');
+    sm.textContent=(pl.mode==='sung'?pl.songs.length+' songs':'Spoken'+(pl.speed?', '+pl.speed.toLowerCase():''))+' · '+new Date(pl.at).toLocaleDateString();
+    b.append(t,sm);b.onclick=()=>{stop(true);select(pl)};
+    const d=document.createElement('button');d.type='button';d.className='del';d.textContent='Delete';
+    d.onclick=()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='';d.textContent='Delete'},3000);return}
+      if(current?.id===pl.id){stop(true);current=null;$('play').disabled=true;$('nowTitle').textContent='Nothing selected';$('nowSub').textContent=''}
+      [...pl.songs,pl.bg].filter(Boolean).forEach(k=>delA(k).catch(()=>{}));lists=lists.filter(x=>x.id!==pl.id);ls.set('ll-lists',lists);renderList()};
+    row.append(b,d);el.append(row)});
+}
+let urls={};
+function themeDefaults(pl){
+  const dinner=pl&&pl.theme==='dinner time';
+  music=dinner?'playful':(ls.get('ll-music','musicbox')==='playful'?'musicbox':ls.get('ll-music','musicbox'));
+  pace=dinner?1:(+ls.get('ll-pace','0.72')||0.72);$('pace').value=String(pace);
+  [...$('ambients').children].forEach((c,k)=>c.setAttribute('aria-pressed',String(MUSIC[k][0]===music)));
+}
+async function select(pl){
+  current=pl;themeDefaults(pl);$('nowTitle').textContent=pl.name+' and '+pl.theme;$('nowSub').textContent='Loading...';$('play').disabled=true;renderList();
+  Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};
+  for(const k of pl.songs){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
+  if(current!==pl)return;
+  const n=pl.songs.filter(k=>urls[k]).length;
+  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':(paceInfo(pl)||'Spoken lullaby, repeating over the music');$('play').disabled=!n;
+}
+
+let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
+const XF=6;
+function ensureCtx(){
+  if(ctx)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
+  musicBus=ctx.createGain();musicBus.gain.value=0;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;musicBus.connect(lp);lp.connect(master);
+}
+function fade(g,to,sec){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+sec)}
+
+// Background music, made in the browser: slow chords, an optional music box, rain or waves.
+const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],SCALE=[72,74,76,79,81,84];
+const hz=m=>440*2**((m-69)/12);
+function noise(kind){
+  const len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let b=0;
+  for(let i=0;i<len;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=kind==='rain'?(Math.random()*2-1)*.5:b*6}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const f=ctx.createBiquadFilter();
+  f.type=kind==='rain'?'bandpass':'lowpass';f.frequency.value=kind==='rain'?2400:600;f.Q.value=.6;const g=ctx.createGain();g.gain.value=kind==='rain'?.06:.0;
+  s.connect(f);f.connect(g);g.connect(musicBus);s.start();
+  if(kind==='ocean'){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.09;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);g.gain.value=.06;l.start();mNodes.push(l)}
+  mNodes.push(s);
+}
+function playful(){
+  const beat=60/112,MEL=[72,76,79,76,74,77,81,77,71,74,79,74,72,76,72,null, 72,74,76,77,79,81,79,77,76,74,72,74,76,72,67,null];
+  const BASS=[48,41,43,48,48,41,43,48],CHD=[[60,64,67],[60,65,69],[59,62,67],[60,64,67]];
+  let i=0,next=ctx.currentTime+.1;
+  const pluck=(m,t,v,type,dec)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+dec+.05)};
+  const sched=()=>{
+    while(next<ctx.currentTime+1){
+      const m=MEL[i%MEL.length];if(m)pluck(m,next,.07,'triangle',.35),pluck(m+12,next,.015,'sine',.25);
+      if(i%2===0)pluck(BASS[Math.floor(i/4)%BASS.length]-12,next,.09,'triangle',.3);
+      if(i%2===1)CHD[Math.floor(i/8)%4].forEach(c=>pluck(c,next,.018,'square',.08));
+      if(i%32===30){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(300,next);o.frequency.exponentialRampToValueAtTime(700,next+.12);o.frequency.exponentialRampToValueAtTime(250,next+.4);
+        g.gain.setValueAtTime(.05,next);g.gain.exponentialRampToValueAtTime(.0005,next+.45);o.connect(g);g.connect(musicBus);o.start(next);o.stop(next+.5)}
+      next+=beat/2;i++;
+    }
+  };
+  sched();mTimer=setInterval(sched,300);fade(musicBus,+$('amb').value*.8,2);
+}
+function startMusic(){
+  if(music==='none')return;
+  if(music==='playful')return playful();
+  let bar=0,next=ctx.currentTime+.1;
+  if(music==='rain'||music==='ocean')noise(music);
+  const sched=()=>{
+    while(next<ctx.currentTime+1){
+      const ch=CH[bar%4];
+      ch.forEach(m=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=hz(m);
+        g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(.05,next+2.5);g.gain.linearRampToValueAtTime(.04,next+6);g.gain.linearRampToValueAtTime(0,next+8.6);
+        o.connect(g);g.connect(musicBus);o.start(next);o.stop(next+8.8)});
+      if(music==='musicbox'){for(let i=0;i<8;i++){if(Math.random()<.35)continue;const t=next+i;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+        const pool=SCALE.filter(m=>ch.some(c=>(m-c)%12===0)||Math.random()<.3);o.frequency.value=hz(pool[Math.floor(Math.random()*pool.length)]||76);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+2.4);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+2.5)}}
+      next+=8;bar++;
+    }
+  };
+  sched();mTimer=setInterval(sched,400);
+  fade(musicBus,+$('amb').value,4);
+}
+function stopMusic(){clearInterval(mTimer);mNodes.forEach(n=>{try{n.stop()}catch(e){}});mNodes=[];if(musicBus)fade(musicBus,0,1.5)}
+
+function track(url){const a=new Audio();a.preload='auto';a.src=url;const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g);g.connect(master);return{a,g}}
+const songUrls=()=>current.songs.map(k=>urls[k]).filter(Boolean);
+// Spoken mode: the voice is decoded into memory and played by the audio engine,
+// so iPhone allows every repeat even though it starts long after the tap.
+let bufCache={},voiceSrc=null,voiceGain=null;
+const PACES={1:0,0.85:0.6,0.72:1.1,0.6:1.6,0.5:2.2};
+const pauseFor=r=>PACES[r]??1.1;
+// Where a moment in the original recording lands after pauses are added and time is stretched.
+function mapT(t,tm,r){let add=0;for(const [pt,w] of tm.pp)if(pt<t)add+=pauseFor(r)*w;return t/r+add}
+function paceInfo(pl){
+  const tm=pl.timing,r=pace;if(!tm||!tm.nt||tm.nt.length<2)return '';
+  const nt=tm.nt.map(t=>mapT(t,tm,r)),dur=mapT(tm.dur,tm,r);
+  const g=[];for(let k=1;k<nt.length;k++)g.push(nt[k]-nt[k-1]);g.push(dur-nt[nt.length-1]+PAUSE+nt[0]);
+  const m=s=>s>=90?Math.round(s/60)+' minutes':Math.round(s)+' seconds';
+  return `At this pace the reading lasts ${m(dur)}. ${pl.name}'s name is heard ${nt.length} times, never more than ${Math.round(Math.max(...g))} seconds apart.`;
+}
+function stretch(x,sr,r){
+  if(r>=0.999)return x;
+  const N=2*Math.round(sr*0.023),Hs=N/2,Ha=Hs*r,tol=Math.round(sr*0.012),win=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const out=Math.ceil(x.length/r)+2*N,y=new Float32Array(out),nrm=new Float32Array(out);
+  let prev=0,last=0;
+  for(let k=0;;k++){
+    const op=k*Hs,tg=Math.round(k*Ha);if(tg+N+tol>=x.length||op+N>=out)break;
+    let best=0;
+    if(k>0){const nat=prev+Hs;let bc=-Infinity;for(let d=-tol;d<=tol;d+=8){const c0=tg+d;if(c0<0)continue;let c=0;for(let i=0;i<Hs;i+=16)c+=x[nat+i]*x[c0+i];if(c>bc){bc=c;best=d}}}
+    const s=Math.max(0,tg+best);for(let i=0;i<N;i++){y[op+i]+=x[s+i]*win[i];nrm[op+i]+=win[i]}
+    prev=s;last=op+N;
+  }
+  for(let i=0;i<last;i++)if(nrm[i]>1e-3)y[i]/=nrm[i];
+  return y.subarray(0,last);
+}
+let rawCache={};
+async function voiceBuffer(pl){
+  const ck=pl.id+':'+pace;if(bufCache[ck])return bufCache[ck];
+  let raw=rawCache[pl.id];
+  if(!raw){const blob=await getA(pl.songs[0]);const ab=await blob.arrayBuffer();
+    raw=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});rawCache={[pl.id]:raw}}
+  if(pace>=0.999){bufCache={[ck]:raw};return raw}
+  $('nowSub').textContent='Preparing the slower voice...';
+  await new Promise(r=>setTimeout(r,30));
+  const sr=raw.sampleRate,ch=raw.numberOfChannels,len=raw.length,mono=new Float32Array(len);
+  for(let c=0;c<ch;c++){const d=raw.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/ch}
+  // Add quiet pauses after sentences (and shorter ones after commas), sized so they last the chosen time after stretching.
+  const tm=pl.timing,cuts=(tm&&tm.pp?tm.pp:[]).map(([t,w])=>[Math.min(len,Math.round(t*sr)),Math.round(pauseFor(pace)*w*pace*sr)]);
+  const extra=cuts.reduce((s,c)=>s+c[1],0),wp=new Float32Array(len+extra);let src=0,dst=0;
+  for(const [at,n] of cuts){if(at<src)continue;wp.set(mono.subarray(src,at),dst);dst+=at-src;src=at;dst+=n}
+  wp.set(mono.subarray(src),dst);
+  const y=stretch(wp,sr,pace);
+  const buf=ctx.createBuffer(1,y.length,sr);buf.getChannelData(0).set(y);
+  bufCache={[ck]:buf};$('nowSub').textContent=paceInfo(pl)||'Spoken lullaby, repeating over the music';
+  return buf;
+}
+function speak(buf,at){
+  if(!playing)return;
+  const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceGain);s.start(at);voiceSrc=s;
+  s.onended=()=>{if(playing&&voiceSrc===s)speak(buf,ctx.currentTime+PAUSE)};
+}
+// Sung mode: every song element is created and unlocked during the tap, then reused.
+let pool=[];
+function startSong(){
+  const t=pool[idx%pool.length];t.a.currentTime=0;t.a.play().catch(()=>{});fade(t.g,1,XF);cur=t;
+  t.onTU=t.onTU||(()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+.3)next()});
+  t.onEnd=t.onEnd||(()=>{if(playing&&t===cur)next()});
+  t.a.addEventListener('timeupdate',t.onTU);t.a.addEventListener('ended',t.onEnd);
+}
+function next(){const old=cur;fade(old.g,0,XF);setTimeout(()=>{if(old!==cur)old.a.pause()},XF*1000+200);idx++;startSong()}
+function play(){
+  if(!current||!songUrls().length)return;
+  ensureCtx();ctx.resume().catch(()=>{});
+  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(1,ctx.currentTime);
+  playing=true;fading=false;idx=0;startAt=Date.now();const m=+$('dur').value;endAt=m?startAt+m*60000:0;
+  startMusic();
+  if(current.mode==='sung'){
+    pool.forEach(t=>t.a.pause());pool=songUrls().map(u=>track(u));
+    pool.forEach((t,i)=>{const p=t.a.play();if(i>0&&p)p.then(()=>{if(t!==cur)t.a.pause()}).catch(()=>{})});
+    startSong();
+  }else{
+    if(!voiceGain){voiceGain=ctx.createGain();voiceGain.gain.value=1.4;voiceGain.connect(master)}
+    const pl=current;
+    voiceBuffer(pl).then(buf=>{if(playing&&current===pl)speak(buf,ctx.currentTime+4)}).catch(()=>{$('nowSub').textContent='Could not play the voice recording. Try making it again.'});
+  }
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Lullaby for '+current.name,artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
+  $('sky').classList.add('playing');$('playLbl').textContent='Stop';$('play').setAttribute('aria-label','Stop');
+  if($('awake').checked&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{lock=null})}
+  clearInterval(tick);tick=setInterval(update,1000);update();
+}
+function update(){
+  if(!playing)return;const ring=$('ring');
+  if(!endAt){ring.style.strokeDashoffset='0';return}
+  const left=endAt-Date.now(),total=endAt-startAt;ring.style.strokeDashoffset=String(603*Math.max(0,left)/total);
+  if(left<=60000&&!fading){fading=true;fade(master,0,Math.max(1,left/1000))}
+  if(left<=0)stop(false);
+}
+function stop(quick){
+  if(!playing)return;playing=false;clearInterval(tick);
+  const v=voiceSrc,p=pool;voiceSrc=null;cur=null;
+  const done=()=>{try{v&&v.stop()}catch(e){}p.forEach(t=>t.a.pause());stopMusic()};
+  if(quick){fade(master,0,2.5);setTimeout(done,2700)}else done();
+  $('sky').classList.remove('playing');$('playLbl').textContent='Play';$('play').setAttribute('aria-label','Play');$('ring').style.strokeDashoffset='603';
+  try{lock?.release()}catch(e){}lock=null;
+}
+$('play').onclick=()=>playing?stop(true):play();
+$('pace').value=String(pace);if(!$('pace').value){$('pace').value='0.72';pace=0.72}
+$('pace').onchange=e=>{pace=+e.target.value;if(!(current&&current.theme==='dinner time'))ls.set('ll-pace',e.target.value);if(current&&current.mode==='spoken'){$('nowSub').textContent=paceInfo(current)||'Spoken lullaby, repeating over the music';if(playing){stop(true);setTimeout(()=>{if(!playing)play()},2800)}}};
+$('amb').oninput=e=>{if(musicBus&&playing)fade(musicBus,+e.target.value,.3)};
+document.addEventListener('visibilitychange',async()=>{if(playing&&document.visibilityState==='visible'&&$('awake').checked&&navigator.wakeLock&&!lock){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>play())}catch(e){}}
+
+renderList();if(lists[0])select(lists[0]);
+}
+</script>
+</body>
+</html>
