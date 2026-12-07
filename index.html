@@ -116,6 +116,7 @@ summary{cursor:pointer;min-height:36px}
       <div><label for="dur">Play for</label><select id="dur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="0">Until I stop it</option></select></div>
       <div><label for="amb">Music volume</label><input type="range" id="amb" min="0" max="1" step="0.05" value="0.5"></div>
     </div>
+    <div><label for="pace">Playback pace (no new recording needed)</label><select id="pace"><option value="1">As recorded</option><option value="0.85">Slow</option><option value="0.72">Slower</option><option value="0.6">Much slower</option><option value="0.5">Slowest</option></select></div>
     <label class="tog"><input type="checkbox" id="awake" checked> Keep screen awake while playing</label>
     <div id="list"></div>
     <details><summary>How it plays</summary>The voice repeats with a short musical pause between readings, and the background music never stops until the timer ends. The last minute fades slowly to silence. Recordings are saved on this device, so replays are free and work offline. On iPhone, locking the screen may pause it, so leave the screen on and turned down.</details>
@@ -125,7 +126,7 @@ summary{cursor:pointer;min-height:36px}
 
 <script>
 {
-const THEMES=['moon and stars','ocean and sleepy fish','farm animals','a little train','forest friends','clouds and rainbows'];
+const THEMES=['bedtime routine','moon and stars','ocean and sleepy fish','farm animals','a little train','forest friends','clouds and rainbows'];
 const MODES=[['spoken','Spoken (free plan)'],['sung','Sung (paid plan)']];
 const MUSIC=[['musicbox','Music box'],['pad','Soft pad'],['rain','Pad and rain'],['ocean','Pad and waves'],['none','None']];
 const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
@@ -133,6 +134,13 @@ const STYLES=['soft music box and celesta, a gentle female voice singing quietly
 // takes roughly 25 to 40 seconds to read, so the name comes back about every 30 to 45 seconds.
 // Words in [brackets] are stage directions for ElevenLabs' expressive voice models.
 const SCRIPTS={
+'bedtime routine':n=>[
+`[sings] ${n}, ${n}, the day is done... goodbye to the sky, and goodbye to the sun. [softly] It's time for our nighttime routine, ${n}. [curious] Are you ready? What do we do first?`,
+`Bath time, ${n}! Splish... splash... warm and bubbly. [laughs softly] Can you pop a bubble? Pop! [sings] Wash your toes, and wash your nose... ${n} is clean from head to toes.`,
+`Now pajamas, ${n}. One arm in... two arms in... one leg... two legs. [curious] Which pajamas tonight, ${n}? The ones with stars? [sings] Soft and snug, warm as a hug... ${n} is cozy as a bug.`,
+`Brush, brush, ${n}... let's brush your teeth. Up and down... round and round. [laughs softly] Show me your big smile, ${n}! [sings] Shiny teeth, so clean and bright... ${n} is ready for the night.`,
+`Story time, ${n}. Climb into bed and pick a book. [whispers] Turn the page... slowly... slowly. [softly] Now the book goes back on the shelf. Hugs for ${n}... one big hug... and one more.`,
+`The lights go off, ${n}... click. The room is dark and quiet and safe. [sings] Close your eyes, it's time to rest... ${n}, ${n}, you're the best. [whispers] Goodnight, ${n}... sleep tight.`],
 'moon and stars':n=>[
 `[softly] Hi, ${n}... The sun went to bed, and now the sky is dark and cozy. Guess who is peeking through your window? [curious] Is it a big yellow banana? [laughs softly] No, silly... it's the moon! Round and glowing, like a night light in the sky. Can you wave hello to the moon? Wave, wave... that's it. Everything is slowing down now... nice and easy, nice and slow.`,
 `${n}, look up high... do you see the little stars? Let's count them together. One... two... three. [whispers] So many! Each star is blinking very slowly, like sleepy eyes. Can you blink slowly too? Blink... and blink. [softly] Just like a star. The stars are twinkling just for you tonight. [softly] Mmm... everything feels so calm and cozy tonight.`,
@@ -182,7 +190,7 @@ const script=(n,t,expressive)=>expressive?parts(n,t).join('\n\n... ...\n\n'):par
 const PAUSE=8;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],mode='spoken',music=ls.get('ll-music','musicbox'),current=null;
+let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],pace=+ls.get('ll-pace','0.72')||0.72,mode='spoken',music=ls.get('ll-music','musicbox'),current=null;
 
 const dbp=new Promise((res,rej)=>{const q=indexedDB.open('lullabies',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const idb=(m,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',m);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
@@ -245,12 +253,14 @@ async function ttsOnce(name,th,voice,model){
   const j=await r.json();
   const bin=atob(j.audio_base64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   // Find when the name is spoken, from ElevenLabs' character timings.
-  let gaps=null;const al=j.normalized_alignment||j.alignment;
+  let gaps=null,timing=null;const al=j.normalized_alignment||j.alignment;
   if(al&&al.characters){const txt=al.characters.join('').toLowerCase(),nm=name.toLowerCase(),st=al.character_start_times_seconds,en=al.character_end_times_seconds;
     const at=[];let i=txt.indexOf(nm);while(i>=0){at.push(st[i]);i=txt.indexOf(nm,i+nm.length)}
     const dur=en[en.length-1]||0;
+    const pp=[];for(let c=0;c<txt.length-1;c++){const ch=txt[c];if('.?!,'.includes(ch)&&/\s/.test(txt[c+1]||' ')&&txt[c-1]!=='.')pp.push([+en[c].toFixed(2),ch===','?0.4:1])}
+    timing={nt:at.map(x=>+x.toFixed(2)),pp,dur:+dur.toFixed(2)};
     if(at.length>1){gaps=[];for(let k=1;k<at.length;k++)gaps.push(at[k]-at[k-1]);gaps.push(dur-at[at.length-1]+PAUSE+at[0]);gaps={min:Math.round(Math.min(...gaps)),max:Math.round(Math.max(...gaps)),count:at.length,dur:Math.round(dur)}}}
-  return{blob:new Blob([u8],{type:'audio/mpeg'}),gaps,model};
+  return{blob:new Blob([u8],{type:'audio/mpeg'}),gaps,model,timing};
 }
 async function tts(name,th,voice){
   const model=await pickModel();
@@ -289,9 +299,9 @@ $('make').addEventListener('submit',async ev=>{
   if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key')}else ls.set('ll-key',key);
   keyUI();
   if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);return}
-  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,model:info&&info.model,speed:mode==='spoken'?$('speed').options[$('speed').selectedIndex].text:null};
+  const pl={id,mode,name,theme:th,songs,at:id,gaps:info&&info.gaps,timing:info&&info.timing,model:info&&info.model,speed:mode==='spoken'?$('speed').options[$('speed').selectedIndex].text:null};
   lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
-  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.'+(pl.gaps?` The reading is ${pl.gaps.dur} seconds, and ${name}'s name is heard every ${pl.gaps.min} to ${pl.gaps.max} seconds, including the pause between repeats.`:'');
+  msg.textContent=songs.length<n?`Made ${songs.length} of ${n}. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.'+(paceInfo(pl)?' '+paceInfo(pl):'');
 });
 
 function renderList(){
@@ -316,7 +326,7 @@ async function select(pl){
   for(const k of pl.songs){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
   if(current!==pl)return;
   const n=pl.songs.filter(k=>urls[k]).length;
-  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':'Spoken lullaby, repeating over the music'+(pl.gaps?`. Name every ${pl.gaps.min} to ${pl.gaps.max} seconds.`:'');$('play').disabled=!n;
+  $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':(paceInfo(pl)||'Spoken lullaby, repeating over the music');$('play').disabled=!n;
 }
 
 let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
@@ -367,11 +377,53 @@ const songUrls=()=>current.songs.map(k=>urls[k]).filter(Boolean);
 // Spoken mode: the voice is decoded into memory and played by the audio engine,
 // so iPhone allows every repeat even though it starts long after the tap.
 let bufCache={},voiceSrc=null,voiceGain=null;
+const PACES={1:0,0.85:0.6,0.72:1.1,0.6:1.6,0.5:2.2};
+const pauseFor=r=>PACES[r]??1.1;
+// Where a moment in the original recording lands after pauses are added and time is stretched.
+function mapT(t,tm,r){let add=0;for(const [pt,w] of tm.pp)if(pt<t)add+=pauseFor(r)*w;return t/r+add}
+function paceInfo(pl){
+  const tm=pl.timing,r=pace;if(!tm||!tm.nt||tm.nt.length<2)return '';
+  const nt=tm.nt.map(t=>mapT(t,tm,r)),dur=mapT(tm.dur,tm,r);
+  const g=[];for(let k=1;k<nt.length;k++)g.push(nt[k]-nt[k-1]);g.push(dur-nt[nt.length-1]+PAUSE+nt[0]);
+  const m=s=>s>=90?Math.round(s/60)+' minutes':Math.round(s)+' seconds';
+  return `At this pace the reading lasts ${m(dur)}. ${pl.name}'s name is heard ${nt.length} times, never more than ${Math.round(Math.max(...g))} seconds apart.`;
+}
+function stretch(x,sr,r){
+  if(r>=0.999)return x;
+  const N=2*Math.round(sr*0.023),Hs=N/2,Ha=Hs*r,tol=Math.round(sr*0.012),win=new Float32Array(N);
+  for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const out=Math.ceil(x.length/r)+2*N,y=new Float32Array(out),nrm=new Float32Array(out);
+  let prev=0,last=0;
+  for(let k=0;;k++){
+    const op=k*Hs,tg=Math.round(k*Ha);if(tg+N+tol>=x.length||op+N>=out)break;
+    let best=0;
+    if(k>0){const nat=prev+Hs;let bc=-Infinity;for(let d=-tol;d<=tol;d+=8){const c0=tg+d;if(c0<0)continue;let c=0;for(let i=0;i<Hs;i+=16)c+=x[nat+i]*x[c0+i];if(c>bc){bc=c;best=d}}}
+    const s=Math.max(0,tg+best);for(let i=0;i<N;i++){y[op+i]+=x[s+i]*win[i];nrm[op+i]+=win[i]}
+    prev=s;last=op+N;
+  }
+  for(let i=0;i<last;i++)if(nrm[i]>1e-3)y[i]/=nrm[i];
+  return y.subarray(0,last);
+}
+let rawCache={};
 async function voiceBuffer(pl){
-  if(bufCache[pl.id])return bufCache[pl.id];
-  const blob=await getA(pl.songs[0]);const ab=await blob.arrayBuffer();
-  const buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
-  bufCache={[pl.id]:buf};return buf;
+  const ck=pl.id+':'+pace;if(bufCache[ck])return bufCache[ck];
+  let raw=rawCache[pl.id];
+  if(!raw){const blob=await getA(pl.songs[0]);const ab=await blob.arrayBuffer();
+    raw=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});rawCache={[pl.id]:raw}}
+  if(pace>=0.999){bufCache={[ck]:raw};return raw}
+  $('nowSub').textContent='Preparing the slower voice...';
+  await new Promise(r=>setTimeout(r,30));
+  const sr=raw.sampleRate,ch=raw.numberOfChannels,len=raw.length,mono=new Float32Array(len);
+  for(let c=0;c<ch;c++){const d=raw.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/ch}
+  // Add quiet pauses after sentences (and shorter ones after commas), sized so they last the chosen time after stretching.
+  const tm=pl.timing,cuts=(tm&&tm.pp?tm.pp:[]).map(([t,w])=>[Math.min(len,Math.round(t*sr)),Math.round(pauseFor(pace)*w*pace*sr)]);
+  const extra=cuts.reduce((s,c)=>s+c[1],0),wp=new Float32Array(len+extra);let src=0,dst=0;
+  for(const [at,n] of cuts){if(at<src)continue;wp.set(mono.subarray(src,at),dst);dst+=at-src;src=at;dst+=n}
+  wp.set(mono.subarray(src),dst);
+  const y=stretch(wp,sr,pace);
+  const buf=ctx.createBuffer(1,y.length,sr);buf.getChannelData(0).set(y);
+  bufCache={[ck]:buf};$('nowSub').textContent=paceInfo(pl)||'Spoken lullaby, repeating over the music';
+  return buf;
 }
 function speak(buf,at){
   if(!playing)return;
@@ -423,6 +475,8 @@ function stop(quick){
   try{lock?.release()}catch(e){}lock=null;
 }
 $('play').onclick=()=>playing?stop(true):play();
+$('pace').value=String(pace);if(!$('pace').value){$('pace').value='0.72';pace=0.72}
+$('pace').onchange=e=>{pace=+e.target.value;ls.set('ll-pace',e.target.value);if(current&&current.mode==='spoken'){$('nowSub').textContent=paceInfo(current)||'Spoken lullaby, repeating over the music';if(playing){stop(true);setTimeout(()=>{if(!playing)play()},2800)}}};
 $('amb').oninput=e=>{if(musicBus&&playing)fade(musicBus,+e.target.value,.3)};
 document.addEventListener('visibilitychange',async()=>{if(playing&&document.visibilityState==='visible'&&$('awake').checked&&navigator.wakeLock&&!lock){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}});
 if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>play())}catch(e){}}
