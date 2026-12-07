@@ -253,7 +253,7 @@ async function select(pl){
   $('nowSub').textContent=!n?'This recording is missing on this device.':pl.mode==='sung'?n+' songs, repeating with soft fades':'Spoken lullaby, repeating over the music';$('play').disabled=!n;
 }
 
-let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false,gapT=0;
+let ctx=null,master=null,musicBus=null,mNodes=[],mTimer=0,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
 const XF=6;
 function ensureCtx(){
   if(ctx)return;
@@ -298,28 +298,47 @@ function stopMusic(){clearInterval(mTimer);mNodes.forEach(n=>{try{n.stop()}catch
 
 function track(url){const a=new Audio();a.preload='auto';a.src=url;const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g);g.connect(master);return{a,g}}
 const songUrls=()=>current.songs.map(k=>urls[k]).filter(Boolean);
+// Spoken mode: the voice is decoded into memory and played by the audio engine,
+// so iPhone allows every repeat even though it starts long after the tap.
+let bufCache={},voiceSrc=null,voiceGain=null;
+async function voiceBuffer(pl){
+  if(bufCache[pl.id])return bufCache[pl.id];
+  const blob=await getA(pl.songs[0]);const ab=await blob.arrayBuffer();
+  const buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+  bufCache={[pl.id]:buf};return buf;
+}
+function speak(buf,at){
+  if(!playing)return;
+  const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceGain);s.start(at);voiceSrc=s;
+  s.onended=()=>{if(playing&&voiceSrc===s)speak(buf,ctx.currentTime+12)};
+}
+// Sung mode: every song element is created and unlocked during the tap, then reused.
+let pool=[];
 function startSong(){
-  const list=songUrls(),t=track(list[idx%list.length]);
-  t.a.play().catch(()=>{});
-  if(current.mode==='sung'){fade(t.g,1,XF);t.a.addEventListener('timeupdate',()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+.3)next()})}
-  else t.g.gain.value=1;
-  t.a.addEventListener('ended',()=>{if(playing&&t===cur)next()});
-  cur=t;
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Lullaby for '+current.name,artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
+  const t=pool[idx%pool.length];t.a.currentTime=0;t.a.play().catch(()=>{});fade(t.g,1,XF);cur=t;
+  t.onTU=t.onTU||(()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+.3)next()});
+  t.onEnd=t.onEnd||(()=>{if(playing&&t===cur)next()});
+  t.a.addEventListener('timeupdate',t.onTU);t.a.addEventListener('ended',t.onEnd);
 }
-function next(){
-  const old=cur;
-  if(current.mode==='sung'){fade(old.g,0,XF);setTimeout(()=>old.a.pause(),XF*1000+200);idx++;startSong();return}
-  cur=null;gapT=setTimeout(()=>{if(playing){old.a.currentTime=0;old.a.play().catch(()=>{});cur=old}},12000);
-}
-async function play(){
-  if(!current||!songUrls().length)return;ensureCtx();await ctx.resume();
+function next(){const old=cur;fade(old.g,0,XF);setTimeout(()=>{if(old!==cur)old.a.pause()},XF*1000+200);idx++;startSong()}
+function play(){
+  if(!current||!songUrls().length)return;
+  ensureCtx();ctx.resume().catch(()=>{});
   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(1,ctx.currentTime);
   playing=true;fading=false;idx=0;startAt=Date.now();const m=+$('dur').value;endAt=m?startAt+m*60000:0;
   startMusic();
-  if(current.mode==='sung')startSong();else gapT=setTimeout(()=>{if(playing)startSong()},5000);
+  if(current.mode==='sung'){
+    pool.forEach(t=>t.a.pause());pool=songUrls().map(u=>track(u));
+    pool.forEach((t,i)=>{const p=t.a.play();if(i>0&&p)p.then(()=>{if(t!==cur)t.a.pause()}).catch(()=>{})});
+    startSong();
+  }else{
+    if(!voiceGain){voiceGain=ctx.createGain();voiceGain.gain.value=1.4;voiceGain.connect(master)}
+    const pl=current;
+    voiceBuffer(pl).then(buf=>{if(playing&&current===pl)speak(buf,ctx.currentTime+4)}).catch(()=>{$('nowSub').textContent='Could not play the voice recording. Try making it again.'});
+  }
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Lullaby for '+current.name,artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
   $('sky').classList.add('playing');$('playLbl').textContent='Stop';$('play').setAttribute('aria-label','Stop');
-  if($('awake').checked&&navigator.wakeLock){try{lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}}
+  if($('awake').checked&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{lock=null})}
   clearInterval(tick);tick=setInterval(update,1000);update();
 }
 function update(){
@@ -330,9 +349,9 @@ function update(){
   if(left<=0)stop(false);
 }
 function stop(quick){
-  if(!playing)return;playing=false;clearInterval(tick);clearTimeout(gapT);
-  const t=cur;cur=null;
-  const done=()=>{if(t)t.a.pause();stopMusic()};
+  if(!playing)return;playing=false;clearInterval(tick);
+  const v=voiceSrc,p=pool;voiceSrc=null;cur=null;
+  const done=()=>{try{v&&v.stop()}catch(e){}p.forEach(t=>t.a.pause());stopMusic()};
   if(quick){fade(master,0,2.5);setTimeout(done,2700)}else done();
   $('sky').classList.remove('playing');$('playLbl').textContent='Play';$('play').setAttribute('aria-label','Play');$('ring').style.strokeDashoffset='603';
   try{lock?.release()}catch(e){}lock=null;
