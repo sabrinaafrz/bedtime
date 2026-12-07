@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1028">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Lullaby Playlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tender
+   IDEA a nightlight radio: one big moon button, songs drift into each other
+   PICTURE night sky with moon; a ring around the moon empties as the minutes pass
+   COLOUR night #121838, moonlight #f4e7b5, lavender #a9a3ee, ink #eef0ff
+   TYPE Fraunces 600 + Literata
+   LAYOUT phone first: sky, maker card, player; laptop: maker left, player right */
+:root{color-scheme:dark;--bg:#121838;--deep:#0b1028;--panel:#1a2250;--line:#2f3a7a;--ink:#eef0ff;--soft:#b9bfe6;--moon:#f4e7b5;--lav:#a9a3ee;--bad:#ffb3b3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.sky{position:relative;height:calc(190px + env(safe-area-inset-top,0px));background:linear-gradient(#060a20,#121838)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .t{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:18px}
+h1{font:600 clamp(32px,6vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0;color:var(--moon)}
+.sky p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.band{padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:880px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+h2{font:600 22px/1.2 Fraunces,serif;margin:0 0 14px;color:var(--moon)}
+label{display:block;font-size:14px;color:var(--soft);margin:0 0 6px}
+input[type=text],input[type=password],select{width:100%;font-size:16px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
+.f{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--lav);border-color:var(--lav);color:#151a40}
+.go{width:100%;min-height:52px;font:600 18px Fraunces,serif;background:var(--moon);color:#1a1f45;border:0;border-radius:14px;cursor:pointer}
+.go:disabled{opacity:.5}
+.cost{font-size:13px;color:var(--soft);margin:8px 0 0;text-align:center}
+.prog{list-style:none;margin:14px 0 0;padding:0;font-size:15px}
+.prog li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.prog .s{color:var(--soft);white-space:nowrap}.prog .ok{color:var(--moon)}.prog .err{color:var(--bad)}
+.player{display:grid;gap:18px}
+.moonbtn{justify-self:center;width:min(220px,60vw);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.moonbtn:disabled{opacity:.5;cursor:default}
+.moonbtn svg{width:100%;height:100%}
+.moonbtn span{position:absolute;inset:0;display:grid;place-items:center;font:600 22px Fraunces,serif;color:#1a1f45}
+.now{text-align:center}
+.now b{display:block;font:600 22px/1.25 Fraunces,serif;color:var(--moon)}
+.now small{color:var(--soft);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);margin:0;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--lav)}
+input[type=range]{width:100%;accent-color:var(--moon);height:36px}
+.item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.item .pick{flex:1;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer}
+.item .pick[aria-current=true] b{color:var(--moon)}
+.item b{display:block;font-weight:500}
+.item small{color:var(--soft);font-size:13px}
+.item .del{background:none;border:1px solid var(--line);border-radius:8px;color:var(--soft);font-size:13px;padding:6px 10px;min-height:36px;cursor:pointer}
+.empty{color:var(--soft)}
+.msg{font-size:14px;color:var(--soft);min-height:20px;margin:10px 0 0}
+.msg.err{color:var(--bad)}
+details{margin-top:6px;font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:36px}
+.link{background:none;border:0;color:var(--lav);text-decoration:underline;padding:0;cursor:pointer;font-size:14px}
+@keyframes tw{50%{opacity:.2}}
+.playing .star{animation:tw 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.playing .star{animation:none}}
+</style>
+</head>
+<body>
+<header class="sky" id="sky">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#f4e7b5" stop-opacity=".3"/><stop offset="1" stop-color="#f4e7b5" stop-opacity="0"/></radialGradient>
+    <mask id="cr"><rect width="1000" height="200" fill="#fff"/><circle cx="878" cy="58" r="40" fill="#000"/></mask></defs>
+    <circle cx="855" cy="72" r="100" fill="url(#g)"/><circle cx="855" cy="72" r="44" fill="#f4e7b5" mask="url(#cr)"/>
+    <g id="stars"></g>
+    <path d="M480 200 C620 150 780 140 1000 164 L1000 200 Z" fill="#0b1028"/>
+  </svg>
+  <div class="t"><h1>Lullaby Playlist</h1><p>A name and a theme in. Thirty minutes of songs out.</p></div>
+</header>
+
+<main class="band">
+<div class="wrap">
+  <section class="card">
+    <h2>Make a playlist</h2>
+    <form id="make">
+      <div class="f" id="keyBox" hidden><label for="key">ElevenLabs API key (saved only on this device)</label><input type="password" id="key" autocomplete="off" spellcheck="false"></div>
+      <div class="f"><label for="name">Child's name</label><input type="text" id="name" autocomplete="off" placeholder="Ayaan"></div>
+      <div class="f"><label>Theme</label><div class="chips" id="themes"></div></div>
+      <div class="f"><label for="theme">Or your own theme</label><input type="text" id="theme" autocomplete="off" placeholder="a little red train going to sleep"></div>
+      <div class="f"><label>Background sound</label><div class="chips" id="ambients"></div></div>
+      <button class="go" id="go" type="submit">Make playlist</button>
+      <p class="cost">4 sung lullabies plus a background track, charged to your ElevenLabs account. Takes 1 to 3 minutes.</p>
+    </form>
+    <ul class="prog" id="prog" hidden></ul>
+    <p class="msg" id="mkMsg"></p>
+    <p class="msg" id="keyLine" hidden>API key saved on this device. <button class="link" id="forget" type="button">Forget key</button></p>
+  </section>
+
+  <section class="card player">
+    <div class="now"><b id="nowTitle">No playlist yet</b><small id="nowSub">Make one, or pick a saved one below.</small></div>
+    <button class="moonbtn" id="play" type="button" aria-label="Play" disabled>
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#2a3370"/><circle id="ring" cx="100" cy="100" r="96" fill="none" stroke="#a9a3ee" stroke-width="6" stroke-dasharray="603" stroke-dashoffset="603" transform="rotate(-90 100 100)" stroke-linecap="round"/><circle cx="100" cy="100" r="78" fill="#f4e7b5"/></svg>
+      <span id="playLbl">Play</span>
+    </button>
+    <div class="row">
+      <div><label for="dur">Play for</label><select id="dur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="0">Until I stop it</option></select></div>
+      <div><label for="amb">Background volume</label><input type="range" id="amb" min="0" max="1" step="0.05" value="0.45"></div>
+    </div>
+    <label class="tog"><input type="checkbox" id="awake" checked> Keep screen awake while playing</label>
+    <div id="list"></div>
+    <details><summary>How it plays</summary>Songs blend into each other over six seconds and the playlist repeats until the timer ends. The last minute fades slowly to silence. Songs are saved on this device, so replays are free and work offline. On iPhone, locking the screen may pause it, so leave the screen on and turned down.</details>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const THEMES=['moon and stars','ocean and sleepy fish','farm animals saying goodnight','a little train going home','forest friends','clouds and rainbows'];
+const AMBS=[['rain','Rain'],['pad','Soft pad'],['musicbox','Music box'],['ocean','Ocean']];
+const STYLES=['soft music box and celesta, a gentle female voice singing quietly','warm fingerpicked acoustic guitar, a tender male voice singing softly','slow felt piano with soft strings, a breathy female voice','harp and soft woodwinds, a hushed female voice, almost a whisper'];
+const AMB_PROMPT={rain:'gentle steady rain on a window with a very soft warm low synth pad underneath',pad:'very slow warm ambient synth pad, deep and soft, a few sustained notes in C major',musicbox:'distant slow music box notes over a soft warm pad, sparse and sleepy',ocean:'soft ocean waves on a sandy shore with a faint warm pad'};
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lists=ls.get('ll-lists',[]),key=ls.get('ll-key',''),theme=THEMES[0],amb='rain',current=null;
+
+const dbp=new Promise((res,rej)=>{const q=indexedDB.open('lullabies',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idb=(mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',mode);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const putA=(k,b)=>idb('readwrite',s=>s.put(b,k)),getA=k=>idb('readonly',s=>s.get(k)),delA=k=>idb('readwrite',s=>s.delete(k));
+try{navigator.storage?.persist?.()}catch(e){}
+
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:60},()=>`<circle class="star" cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*150).toFixed(0)}" r="${(.6+rnd()*1.6).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}" style="animation-delay:-${(rnd()*3).toFixed(1)}s"/>`).join('');
+
+function chips(el,items,get,set){
+  el.innerHTML='';
+  items.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',String(get()===v));
+    b.onclick=()=>{set(v);[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};el.append(b)});
+}
+chips($('themes'),THEMES.map(t=>[t,t]),()=>theme,v=>{theme=v;$('theme').value=''});
+chips($('ambients'),AMBS,()=>amb,v=>{amb=v});
+function keyUI(){$('keyBox').hidden=!!key;$('keyLine').hidden=!key}
+keyUI();
+$('forget').onclick=()=>{key='';ls.del('ll-key');keyUI()};
+
+function songPrompt(name,th,i){return [
+  `A slow, soothing lullaby for a toddler named ${name}, about ${th}.`,
+  `Style: ${STYLES[i%STYLES.length]}. Around 60 BPM, 3/4 or 6/8 time, very calm and quiet, warm and safe.`,
+  `Lyrics in simple English a two year old understands, with a short repeating chorus that sings the name "${name}" clearly and gently.`,
+  `Verses describe ${th} in a cozy, sleepy way: soft, warm, quiet, slow. No danger, nothing scary, no sudden loud parts.`,
+  'Start softly and end with a long, gentle fade out into silence. No drums.'].join(' ')}
+const ambPrompt=a=>'Bedtime sleep ambience for a toddler: '+(AMB_PROMPT[a]||AMB_PROMPT.rain)+'. No melody changes, no drums, no vocals, constant and even volume from start to end so it loops seamlessly.';
+
+async function compose(prompt,ms,instrumental){
+  const res=await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({prompt,music_length_ms:ms,model_id:'music_v2',force_instrumental:instrumental})});
+  if(!res.ok){let d='';try{d=(await res.text()).slice(0,300)}catch(e){}throw{status:res.status,detail:d}}
+  return await res.blob();
+}
+function why(e){
+  if(e&&e.status===401)return 'ElevenLabs did not accept the API key. Tap Forget key and paste it again.';
+  if(e&&(e.status===402||e.status===403))return 'ElevenLabs says the account needs a paid plan or more credit for music.';
+  if(e&&e.status===429)return 'ElevenLabs is busy or your limit is reached. Try again in a few minutes.';
+  if(e&&e.status)return 'ElevenLabs error '+e.status+'. '+(e.detail||'');
+  return 'Could not reach ElevenLabs. Check the connection and try again.';
+}
+
+$('make').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const msg=$('mkMsg');msg.className='msg';msg.textContent='';
+  if(!key){key=$('key').value.trim();if(!key){msg.textContent='Paste your ElevenLabs API key first.';return}}
+  const name=$('name').value.trim(),th=$('theme').value.trim()||theme;
+  if(!name){msg.textContent='Add your child\'s name.';return}
+  $('go').disabled=true;
+  const id=Date.now();
+  const jobs=[0,1,2,3].map(i=>({label:'Song '+(i+1),k:`${id}-s${i}`,run:()=>compose(songPrompt(name,th,i),150000,false)}))
+    .concat([{label:'Background',k:`${id}-bg`,run:()=>compose(ambPrompt(amb),120000,true)}]);
+  const prog=$('prog');prog.hidden=false;prog.innerHTML='';
+  jobs.forEach(j=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=j.label;const b=document.createElement('span');b.className='s';b.textContent='Composing';li.append(a,b);prog.append(li);j.el=b});
+  msg.textContent='Composing all five tracks at once. Keep this page open.';
+  await Promise.all(jobs.map(j=>j.run().then(async b=>{await putA(j.k,b);j.ok=true;j.el.textContent='Ready';j.el.className='s ok'}).catch(e=>{j.err=e;j.el.textContent='Failed';j.el.className='s err'})));
+  $('go').disabled=false;
+  const songs=jobs.slice(0,4).filter(j=>j.ok).map(j=>j.k),bg=jobs[4].ok?jobs[4].k:null;
+  if(jobs.some(j=>j.err&&j.err.status===401)){key='';ls.del('ll-key');keyUI()}else{ls.set('ll-key',key);keyUI()}
+  if(!songs.length){msg.className='msg err';msg.textContent=why(jobs.find(j=>j.err)?.err);if(bg)delA(bg);return}
+  const pl={id,name,theme:th,amb,songs,bg,at:id};
+  lists=[pl,...lists];ls.set('ll-lists',lists);renderList();select(pl);
+  msg.className='msg';msg.textContent=songs.length<4?`Made ${songs.length} of 4 songs. It still plays. ${why(jobs.find(j=>j.err)?.err)}`:'Ready. Press the moon to play.';
+});
+
+function renderList(){
+  const el=$('list');el.innerHTML='';
+  if(!lists.length){const p=document.createElement('p');p.className='empty';p.textContent='Saved playlists appear here and replay for free.';el.append(p);return}
+  lists.forEach(pl=>{
+    const row=document.createElement('div');row.className='item';
+    const b=document.createElement('button');b.type='button';b.className='pick';b.setAttribute('aria-current',String(current?.id===pl.id));
+    const t=document.createElement('b');t.textContent=pl.name+': '+pl.theme;const sm=document.createElement('small');
+    sm.textContent=pl.songs.length+' songs · '+(pl.bg?(AMBS.find(a=>a[0]===pl.amb)?.[1]||'background'):'no background')+' · '+new Date(pl.at).toLocaleDateString();
+    b.append(t,sm);b.onclick=()=>{stop(true);select(pl)};
+    const d=document.createElement('button');d.type='button';d.className='del';d.textContent='Delete';
+    d.onclick=async()=>{if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';setTimeout(()=>{d.dataset.sure='';d.textContent='Delete'},3000);return}
+      if(current?.id===pl.id){stop(true);current=null;$('play').disabled=true;$('nowTitle').textContent='No playlist selected';$('nowSub').textContent=''}
+      [...pl.songs,pl.bg].filter(Boolean).forEach(k=>delA(k).catch(()=>{}));lists=lists.filter(x=>x.id!==pl.id);ls.set('ll-lists',lists);renderList()};
+    row.append(b,d);el.append(row)});
+}
+let urls={};
+async function select(pl){
+  current=pl;$('nowTitle').textContent=pl.name+' and '+pl.theme;$('nowSub').textContent='Loading...';$('play').disabled=true;renderList();
+  Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};
+  for(const k of [...pl.songs,pl.bg].filter(Boolean)){try{const b=await getA(k);if(b)urls[k]=URL.createObjectURL(b)}catch(e){}}
+  if(current!==pl)return;
+  const n=pl.songs.filter(k=>urls[k]).length;
+  $('nowSub').textContent=n?n+' songs, repeating with soft fades':'These songs are missing on this device.';$('play').disabled=!n;
+}
+
+let ctx=null,master=null,ambT=null,cur=null,idx=0,playing=false,endAt=0,startAt=0,tick=0,lock=null,fading=false;
+const XF=6;
+function ensureCtx(){
+  if(ctx)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);
+}
+function track(url,loop){
+  const a=new Audio();a.preload='auto';a.loop=!!loop;a.src=url;
+  const g=ctx.createGain();g.gain.value=0;ctx.createMediaElementSource(a).connect(g);g.connect(master);return{a,g};
+}
+function fade(g,to,sec){const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+sec)}
+const songUrls=()=>current.songs.map(k=>urls[k]).filter(Boolean);
+function startSong(){
+  const list=songUrls();const t=track(list[idx%list.length]);
+  t.a.play().catch(()=>{});fade(t.g,1,XF);
+  t.a.addEventListener('timeupdate',()=>{if(playing&&t===cur&&t.a.duration&&t.a.duration-t.a.currentTime<XF+0.3)next()});
+  t.a.addEventListener('ended',()=>{if(playing&&t===cur)next()});
+  cur=t;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:current.name+' lullaby '+((idx%list.length)+1),artist:current.theme,album:'Lullaby Playlist'})}catch(e){}}
+}
+function next(){const old=cur;fade(old.g,0,XF);setTimeout(()=>{old.a.pause()},XF*1000+200);idx++;startSong()}
+async function play(){
+  if(!current||!songUrls().length)return;ensureCtx();await ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(1,ctx.currentTime);
+  playing=true;fading=false;idx=0;startAt=Date.now();const m=+$('dur').value;endAt=m?startAt+m*60000:0;
+  if(current.bg&&urls[current.bg]){ambT=track(urls[current.bg],true);ambT.a.play().catch(()=>{});fade(ambT.g,+$('amb').value,4)}
+  startSong();
+  $('sky').classList.add('playing');$('playLbl').textContent='Stop';$('play').setAttribute('aria-label','Stop');
+  if($('awake').checked&&navigator.wakeLock){try{lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}}
+  clearInterval(tick);tick=setInterval(update,1000);update();
+}
+function update(){
+  if(!playing)return;const ring=$('ring');
+  if(!endAt){ring.style.strokeDashoffset='0';return}
+  const left=endAt-Date.now(),total=endAt-startAt;ring.style.strokeDashoffset=String(603*Math.max(0,left)/total);
+  if(left<=60000&&!fading){fading=true;fade(master,0,Math.max(1,left/1000))}
+  if(left<=0)stop(false);
+}
+function stop(quick){
+  if(!playing)return;playing=false;clearInterval(tick);
+  const tracks=[cur,ambT];cur=null;ambT=null;
+  const done=()=>tracks.forEach(t=>{if(t)t.a.pause()});
+  if(quick){fade(master,0,2.5);setTimeout(done,2700)}else done();
+  $('sky').classList.remove('playing');$('playLbl').textContent='Play';$('play').setAttribute('aria-label','Play');$('ring').style.strokeDashoffset='603';
+  try{lock?.release()}catch(e){}lock=null;
+}
+$('play').onclick=()=>playing?stop(true):play();
+$('amb').oninput=e=>{if(ambT)fade(ambT.g,+e.target.value,.3)};
+document.addEventListener('visibilitychange',async()=>{if(playing&&document.visibilityState==='visible'&&$('awake').checked&&navigator.wakeLock&&!lock){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('pause',()=>stop(true));navigator.mediaSession.setActionHandler('play',()=>play())}catch(e){}}
+
+renderList();if(lists[0])select(lists[0]);
+}
+</script>
+</body>
+</html>
